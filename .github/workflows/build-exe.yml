@@ -72,12 +72,16 @@ jobs:
           # Use cygpath to reliably convert the runner's Windows path to an MSYS2 path.
           # This is the standard and most robust method.
           MSYS2_PATH_VAR=$(cygpath -u "${{ steps.msys2.outputs.msys2-location }}")
+          # The install root maps to the mount point "/" (or a trailing-slash
+          # path); trim it so the joins below do not become "//ucrt64/bin",
+          # which the runner treats as the UNC path \\ucrt64\bin.
+          MSYS2_PREFIX="${MSYS2_PATH_VAR%/}"
 
           echo "MSYS2_PATH=$MSYS2_PATH_VAR" >> $GITHUB_ENV
 
           # Add necessary binaries to the system PATH for subsequent steps
-          echo "$MSYS2_PATH_VAR/ucrt64/bin" >> $GITHUB_PATH
-          echo "$MSYS2_PATH_VAR/usr/bin" >> $GITHUB_PATH
+          echo "$MSYS2_PREFIX/ucrt64/bin" >> $GITHUB_PATH
+          echo "$MSYS2_PREFIX/usr/bin" >> $GITHUB_PATH
 
       - name: Install Dependencies (win_setup.sh)
         shell: msys2 {0}
