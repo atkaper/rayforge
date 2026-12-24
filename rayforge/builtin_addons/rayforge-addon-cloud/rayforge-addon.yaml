@@ -40,7 +40,3 @@ license:
   tiers:
     - id: free
       name: "Free"
-    - id: supporter
-      name: "Supporter"
-      purchase_url: "https://shop.rayforge.org/subscriptions/supporter"
-      product_id: "supporter"
