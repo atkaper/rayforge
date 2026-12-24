@@ -248,7 +248,7 @@ def color_border_class(color: str) -> str:
     class_name = f"rf-color-{suffix}"
     _COLOR_CLASSES[color] = class_name
     apply_css(
-        f".rf-tree-list > row.{class_name} {{"
+        f".rf-tree-list > row.{class_name} {{{"
         f" border-right: {_COLOR_BORDER_WIDTH}px solid {color}; }}"
     )
     return class_name
@@ -326,7 +326,15 @@ def show_row_menu(
     point.height = 1
     popover.set_pointing_to(point)
     popover.insert_action_group("row", actions)
-    popover.connect("closed", lambda p: p.unparent())
+
+    def teardown():
+        popover.unparent()
+        return GLib.SOURCE_REMOVE
+
+    def on_closed(_popover):
+        GLib.idle_add(teardown)
+
+    popover.connect("closed", on_closed)
     popover.popup()
     return popover
 
@@ -762,6 +770,7 @@ class NodeRow(Gtk.ListBoxRow):
         else:
             button.set_sensitive(False)
             button.set_opacity(0)
+        button.set_size_request(20, 20)
 
     def _update_eye(self, spec: NodeSpec) -> None:
         button = self._eye_button
