@@ -49,18 +49,45 @@ req_version() {
 # This logic handles both CI/CD environments (where MSYS2_PATH may be pre-set)
 # and local development (where it needs to be auto-detected).
 
-# Priority 1: Check if MSYS2_PATH is already set AND is a valid UCRT64 environment.
+# Collapse trailing slashes so joining "$prefix/ucrt64/bin" never produces a
+# leading "//". A bare root mount "/" becomes empty, for which "/usr/bin" is
+# the correct root-relative path; the root is canonicalized via auto-detect.
+normalize_prefix() {
+    local p="$1"
+    while [[ "$p" == */ ]]; do
+        p="${p%/}"
+    done
+    printf '%s' "$p"
+}
+
+# An MSYS2 root always contains the msys runtime under usr/bin. A fully
+# provisioned UCRT64 environment also has ucrt64/bin, but on a fresh minimal
+# base that toolchain is installed later by Stage 1, so accept either marker.
+is_msys2_root() {
+    local p
+    p="$(normalize_prefix "$1")"
+    [ -d "$p/usr/bin" ] || [ -d "$p/ucrt64/bin" ]
+}
+
+# The setup-msys2 action exports the install root as MSYS2_PATH; because the
+# root is mounted at "/", cygpath reports it as "/". Normalize it so the
+# Priority 1 test and the .msys2_env exports below never build UNC paths such
+# as "//ucrt64/bin". A bare root becomes empty and is resolved by auto-detect
+# to the cygdrive prefix (e.g. /d/a/_temp/msys64).
+MSYS2_PATH="$(normalize_prefix "$MSYS2_PATH")"
+
+# Priority 1: Check if MSYS2_PATH is already set AND points at a valid MSYS2 root.
 # This is the most reliable method and correctly handles properly configured CI runners.
-if [ -n "$MSYS2_PATH" ] && [ -d "$MSYS2_PATH/ucrt64/bin" ]; then
+if [ -n "$MSYS2_PATH" ] && is_msys2_root "$MSYS2_PATH"; then
     echo "--- Using pre-set and validated MSYS2 Path: $MSYS2_PATH"
 else
     # Priority 2: If the variable is not set or points to an invalid location,
     # attempt auto-detection. This provides the "just works" local experience.
     if [ -n "$MSYS2_PATH" ]; then
         # This message is helpful for debugging CI issues.
-        echo "--- Pre-set MSYS2_PATH '$MSYS2_PATH' is invalid. Attempting auto-detection..."
+        echo "--- Pre-set MSYS2_PATH '$MSYS2_PATH' failed validation. Attempting auto-detection..."
     else
-        echo "--- MSYS2_PATH not set. Attempting auto-detection..."
+        echo "--- MSYS2_PATH not set or is the bare root mount. Attempting auto-detection..."
     fi
 
     # Use the original auto-detection method. Redirect stderr to suppress noise.
@@ -70,12 +97,14 @@ else
         # Convert the Windows path (e.g., C:\msys64) to a POSIX path (/c/msys64)
         DETECTED_PATH="/$(echo "$WIN_MSYS2_PATH" | sed 's/\\/\//g' | sed 's/://')"
         
-        # CRITICAL: Validate the auto-detected path to ensure it's correct.
-        if [ -d "$DETECTED_PATH/ucrt64/bin" ]; then
+        # Validate the detected root. usr/bin is present on a minimal base;
+        # ucrt64/bin only appears after Stage 1 installs the toolchain.
+        if is_msys2_root "$DETECTED_PATH"; then
             echo "--- Auto-detected and validated MSYS2 Path: $DETECTED_PATH"
             MSYS2_PATH="$DETECTED_PATH" # Set the variable for the rest of the script
         else
-            echo "FATAL: Auto-detected path '$DETECTED_PATH' is not a valid MSYS2 UCRT64 installation."
+            echo "FATAL: Auto-detected path '$DETECTED_PATH' is not a valid MSYS2 installation."
+            echo "Looked for a runtime under '$DETECTED_PATH/usr/bin' or '$DETECTED_PATH/ucrt64/bin'."
             exit 1
         fi
     else
