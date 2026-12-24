@@ -5,6 +5,16 @@ All notable changes to Rayforge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.15.0-beta7
+
+### Fixed
+
+- Windows: the release executable and installer build is restored on
+  current MSYS2 runner images, so beta releases publish Windows
+  artifacts again. Dependency setup detects a fresh minimal MSYS2
+  root and its mount path instead of aborting before the UCRT64
+  toolchain is installed (#1030)
+
 ## 1.15.0-beta6
 
 ### Added

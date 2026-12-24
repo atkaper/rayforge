@@ -94,6 +94,19 @@
   </screenshots>
 
   <releases>
+    <release version="1.15.0~beta7" date="2026-12-24">
+      <description>
+        <p>Restores the Windows executable and installer build on
+        current MSYS2 runner images, so beta releases publish Windows
+        artifacts again.</p>
+        <p>Bug Fixes:</p>
+        <ul>
+          <li>Windows: dependency setup detects a fresh minimal MSYS2
+          root and its mount path instead of aborting before the
+          UCRT64 toolchain is installed</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.15.0~beta6" date="2026-12-24">
       <description>
         <p>Rayforge Cloud with an assistant, depth maps and issue
