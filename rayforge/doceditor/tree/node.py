@@ -326,7 +326,15 @@ def show_row_menu(
     point.height = 1
     popover.set_pointing_to(point)
     popover.insert_action_group("row", actions)
-    popover.connect("closed", lambda p: p.unparent())
+
+    def teardown():
+        popover.unparent()
+        return GLib.SOURCE_REMOVE
+
+    def on_closed(_popover):
+        GLib.idle_add(teardown)
+
+    popover.connect("closed", on_closed)
     popover.popup()
     return popover
 
