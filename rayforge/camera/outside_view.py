@@ -290,18 +290,42 @@ def lens_remap_maps(
     Output pixels without a valid mapping point outside the frame, so
     they come out transparent.
     """
-    width_px, height_px = output_size
-    cols, rows = np.meshgrid(
-        np.arange(width_px, dtype=np.float64),
-        np.arange(height_px, dtype=np.float64),
+    pixel_to_ray = (
+        np.linalg.inv(lens.output_matrix())
+        @ H
+        @ output_to_world(output_size, area)
     )
-    T = output_to_world(output_size, area)
-    xs = T[0, 0] * cols + T[0, 2]
-    ys = T[1, 1] * rows + T[1, 2]
-    raw_x, raw_y, valid = world_to_raw(H, lens, xs, ys)
-    raw_x = np.where(valid, raw_x, -1.0).astype(np.float32)
-    raw_y = np.where(valid, raw_y, -1.0).astype(np.float32)
+    raw_x, raw_y = cv2.initUndistortRectifyMap(
+        lens.camera_matrix,
+        lens.distortion,
+        np.linalg.inv(pixel_to_ray),
+        np.eye(3),
+        output_size,
+        cv2.CV_32FC1,
+    )
+    invalid = ~_valid_pixels(pixel_to_ray, lens, output_size)
+    raw_x[invalid] = -1.0
+    raw_y[invalid] = -1.0
     return cv2.convertMaps(raw_x, raw_y, cv2.CV_16SC2)
+
+
+def _valid_pixels(
+    pixel_to_ray: np.ndarray, lens: LensModel, output_size: tuple[int, int]
+) -> np.ndarray:
+    """
+    Mask of output pixels in front of the camera and within the radius
+    the distortion model maps one-to-one.
+    """
+    width_px, height_px = output_size
+    matrix = pixel_to_ray.astype(np.float32)
+    cols = np.arange(width_px, dtype=np.float32)
+    rows = np.arange(height_px, dtype=np.float32)[:, None]
+    x, y, w = (row[0] * cols + (row[1] * rows + row[2]) for row in matrix)
+    valid = w > 1e-12
+    limit = radial_limit(lens.distortion)
+    if math.isfinite(limit):
+        valid &= x * x + y * y < (limit * w) ** 2
+    return valid
 
 
 def to_opaque_bgra(image: np.ndarray) -> np.ndarray:
