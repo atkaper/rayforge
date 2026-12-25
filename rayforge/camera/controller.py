@@ -744,20 +744,14 @@ class CameraController:
 
             return cam_mat, dist
 
-        k1 = self.config.distortion_k1
-        k2 = self.config.distortion_k2
-        p1 = self.config.distortion_p1
-        p2 = self.config.distortion_p2
-        k3 = self.config.distortion_k3
-
-        if k1 != 0.0 or k2 != 0.0 or p1 != 0.0 or p2 != 0.0 or k3 != 0.0:
+        dist_coeffs = self.config.get_distortion_coeffs()
+        if np.any(dist_coeffs):
             f = max(height, width)
             cam_mat = np.array(
                 [[f, 0, width / 2], [0, f, height / 2], [0, 0, 1]],
                 dtype=np.float32,
             )
-            dist_coeffs = np.array([k1, k2, p1, p2, k3], dtype=np.float32)
-            return cam_mat, dist_coeffs
+            return cam_mat, dist_coeffs.astype(np.float32)
 
         return None, None
 
