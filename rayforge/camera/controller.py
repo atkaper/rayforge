@@ -873,7 +873,7 @@ class CameraController:
             self._last_reconnect_warning_log_time = None
 
             # Apply all visual corrections
-            uncorrected = self._denoise_frame(frame)
+            uncorrected = self._denoise_frame(raw)
             processed = self._correct_lens(uncorrected)
 
             # Publish all buffers atomically so a reader never observes a

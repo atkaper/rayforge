@@ -1773,3 +1773,27 @@ def test_disabling_outside_view_frees_cached_maps():
     controller.config.outside_view_enabled = False
 
     assert not controller._outside_cache
+
+
+@pytest.mark.parametrize("denoise", [0.0, 0.5])
+def test_published_frames_survive_a_reused_capture_buffer(denoise):
+    """A camera backend may write the next frame into the same buffer."""
+    camera = Camera("Test Camera", "0")
+    camera.denoise = denoise
+    controller = CameraController(camera)
+    capture_buffer = np.full((48, 64, 3), 100, dtype=np.uint8)
+    source = MagicMock()
+    source.read_frame.return_value = capture_buffer
+
+    with patch("rayforge.camera.controller.idle_add"):
+        assert controller._read_frame(source)
+    capture_buffer[:] = 200
+
+    for published in (
+        controller._raw_image_data,
+        controller._uncorrected_image_data,
+        controller._image_data,
+    ):
+        assert published is not None
+        assert not np.shares_memory(published, capture_buffer)
+        assert (published == 100).all()
