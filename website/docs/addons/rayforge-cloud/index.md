@@ -25,6 +25,6 @@ in the addon's owner-only settings file.
 
 ## Server
 
-By default the addon talks to the Rayforge Cloud server at `https://ai.stackchimp.cc`. A self-hosted
+By default the addon talks to the Rayforge Cloud server at `https://cloud.rayforge.org`. A self-hosted
 instance can be configured with the `RAYFORGE_CLOUD_URL` environment variable or by editing the
 server URL.
