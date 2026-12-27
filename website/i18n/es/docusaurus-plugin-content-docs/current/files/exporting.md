@@ -132,8 +132,9 @@ máquina **HPGL plotter/cutter**, luego usa **Archivo → Exportar Código G...*
 de guardado usa `.hpgl` por defecto y también acepta `.plt` y `.hgl`.
 
 Rayforge emite HPGL vectorial con movimientos absolutos `PA`, estado de pluma modal `PU`/`PD`,
-selección de herramienta/pluma y comandos opcionales de fuerza/velocidad. Los perfiles iniciales
-coinciden con el convertidor aportado para esta función:
+selección de herramienta/pluma y comandos opcionales de fuerza/velocidad. La fuerza y la velocidad
+se pueden configurar en los ajustes del driver HPGL (Fuerza y Velocidad de Herramienta 0/1). Los
+perfiles iniciales coinciden con el convertidor aportado para esta función:
 
 - Herramienta 0: pluma 1, `FS250`, `VS5`
 - Herramienta 1: pluma 2, `FS350`, `VS5`

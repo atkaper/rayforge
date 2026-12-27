@@ -19,13 +19,53 @@ if TYPE_CHECKING:
 
 DEFAULT_UNITS_PER_MM = 40.0
 DEFAULT_ORIGIN_MM = 0.0
+DEFAULT_TOOL0_FORCE = 250
+DEFAULT_TOOL0_SPEED = 5
+DEFAULT_TOOL1_FORCE = 350
+DEFAULT_TOOL1_SPEED = 5
 
 #: Default Vevor-style pen/force/speed profiles. These match the
 #: converter contributed for rayforge-org/rayforge#1038.
 DEFAULT_TOOL_PROFILES = [
-    {"tool_number": 0, "pen": 1, "force": 250, "speed": 5},
-    {"tool_number": 1, "pen": 2, "force": 350, "speed": 5},
+    {
+        "tool_number": 0,
+        "pen": 1,
+        "force": DEFAULT_TOOL0_FORCE,
+        "speed": DEFAULT_TOOL0_SPEED,
+    },
+    {
+        "tool_number": 1,
+        "pen": 2,
+        "force": DEFAULT_TOOL1_FORCE,
+        "speed": DEFAULT_TOOL1_SPEED,
+    },
 ]
+
+
+def _int_setting(driver_args: dict, key: str, default: int) -> int:
+    value = driver_args.get(key)
+    if value in (None, ""):
+        return default
+    return int(value)
+
+
+def _build_tool_profiles(driver_args: dict) -> list[dict]:
+    profiles = []
+    for default in DEFAULT_TOOL_PROFILES:
+        tool = default["tool_number"]
+        profiles.append(
+            {
+                "tool_number": tool,
+                "pen": default["pen"],
+                "force": _int_setting(
+                    driver_args, f"tool{tool}_force", default["force"]
+                ),
+                "speed": _int_setting(
+                    driver_args, f"tool{tool}_speed", default["speed"]
+                ),
+            }
+        )
+    return profiles
 
 
 def build_hpgl_context(machine: "Machine", doc: "Doc", ops=None) -> dict:
@@ -48,7 +88,7 @@ def build_hpgl_context(machine: "Machine", doc: "Doc", ops=None) -> dict:
             {"uid": head.uid, "tool_number": head.tool_number}
             for head in machine.heads
         ],
-        "tool_profiles": DEFAULT_TOOL_PROFILES,
+        "tool_profiles": _build_tool_profiles(driver_args),
     }
 
 

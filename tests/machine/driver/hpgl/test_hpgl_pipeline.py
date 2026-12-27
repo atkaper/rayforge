@@ -60,6 +60,34 @@ class TestHpglEncoderRouting:
         assert find_driver_cls("HpglPlotterDriver") is HpglPlotterDriver
         assert HpglPlotterDriver.uses_gcode is False
 
+    def test_setup_vars_expose_force_and_speed(self):
+        keys = set(HpglPlotterDriver.get_setup_vars().keys())
+        assert {
+            "tool0_force",
+            "tool0_speed",
+            "tool1_force",
+            "tool1_speed",
+        } <= keys
+
+    @pytest.mark.asyncio
+    async def test_force_and_speed_override_defaults(self, machine, task_mgr):
+        await self._setup_machine(machine, task_mgr)
+        machine.driver_args.update(
+            {
+                "tool0_force": 300,
+                "tool0_speed": 7,
+                "tool1_force": 400,
+                "tool1_speed": 9,
+            }
+        )
+
+        context = build_hpgl_context(machine, Doc())
+
+        assert context["tool_profiles"] == [
+            {"tool_number": 0, "pen": 1, "force": 300, "speed": 7},
+            {"tool_number": 1, "pen": 2, "force": 400, "speed": 9},
+        ]
+
     @pytest.mark.asyncio
     async def test_driver_selects_hpgl_spec_and_encodes(
         self, machine, task_mgr

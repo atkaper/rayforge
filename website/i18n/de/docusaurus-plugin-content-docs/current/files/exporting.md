@@ -133,8 +133,10 @@ Für Stiftplotter und Schneideplotter, die HPGL unterstützen, wähle einen
 `.hgl`.
 
 Rayforge gibt Vektor-HPGL mit absoluten `PA`-Bewegungen, modalem `PU`/`PD`-Stiftstatus,
-Werkzeug-/Stiftauswahl und optionalen Kraft-/Geschwindigkeitsbefehlen aus. Die anfänglichen Profile
-entsprechen dem für diese Funktion bereitgestellten Konverter:
+Werkzeug-/Stiftauswahl und optionalen Kraft-/Geschwindigkeitsbefehlen aus. Kraft und Geschwindigkeit
+können in den HPGL-Treibereinstellungen konfiguriert werden (Werkzeug 0/1 Kraft und
+Geschwindigkeit). Die anfänglichen Profile entsprechen dem für diese Funktion bereitgestellten
+Konverter:
 
 - Werkzeug 0: Stift 1, `FS250`, `VS5`
 - Werkzeug 1: Stift 2, `FS350`, `VS5`

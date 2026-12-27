@@ -138,8 +138,9 @@ driver, then use **File → Export G-code...** (Ctrl+E). The save dialog default
 accepts `.plt` and `.hgl`.
 
 Rayforge emits vector HPGL using absolute `PA` moves with modal `PU`/`PD` pen state, tool/pen
-selection, and optional force/velocity commands. The initial profiles match the converter
-contributed for this feature:
+selection, and optional force/velocity commands. Force and speed are configurable in the HPGL driver
+settings (Tool 0/1 Force and Speed). The initial profiles match the converter contributed for this
+feature:
 
 - Tool 0: pen 1, `FS250`, `VS5`
 - Tool 1: pen 2, `FS350`, `VS5`
