@@ -10,6 +10,7 @@ their own flow-controlled workflow, for example
 from gettext import gettext as _
 from typing import TYPE_CHECKING
 
+from raygeo.ops import convert as raygeo_convert
 from raygeo.ops.convert import Encoder
 
 from ..driver import DriverMaturity
@@ -22,6 +23,8 @@ if TYPE_CHECKING:
     from ....core.doc import Doc
     from ...models.machine import Machine
 
+HPGL_SPEC_AVAILABLE = hasattr(raygeo_convert, "HpglSpec")
+
 
 class HpglPlotterDriver(NoDeviceDriver):
     """Export HPGL jobs for external plotters and cutters."""
@@ -31,6 +34,7 @@ class HpglPlotterDriver(NoDeviceDriver):
     maturity = DriverMaturity.EXPERIMENTAL
     uses_gcode = False
     supports_settings = False
+    available = HPGL_SPEC_AVAILABLE
 
     @classmethod
     def create_native_encoder(
