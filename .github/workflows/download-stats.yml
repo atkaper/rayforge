@@ -19,7 +19,7 @@ jobs:
       - name: Fetch and push stats to Pushgateway
         env:
           SNAPCRAFT_STORE_CREDENTIALS: /tmp/snapcraft-creds.txt
-          PUSHGATEWAY_URL: https://push.barebaric.com
+          PUSHGATEWAY_URL: https://push.stackchimp.cc
           METRICS_API_USER: ${{ secrets.METRICS_API_USER }}
           METRICS_API_PASSWORD: ${{ secrets.METRICS_API_PASSWORD }}
         run: |

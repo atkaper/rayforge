@@ -37,7 +37,7 @@ const DOWNLOADS_EXPR =
   + 'scalar(last_over_time(downloads_recent{source="pypi",period="30d"}[7d]))';
 const DOWNLOADS_ESTIMATE = '9,000+';
 const DOWNLOADS_URL =
-  'https://metrics.barebaric.com/api/v1/query?query='
+  'https://metrics.stackchimp.cc/api/v1/query?query='
   + encodeURIComponent(DOWNLOADS_EXPR);
 
 // Visitors (last 30 days) from Umami. The share slug is a public, read-only
@@ -46,7 +46,7 @@ const DOWNLOADS_URL =
 // (with x-umami-share-context). Both endpoints allow any origin.
 const UMAMI_SHARE_SLUG = 'JdJffoBfVE73TTJg';
 const UMAMI_WEBSITE_ID = '4493e023-327b-427c-980f-54a49129c732';
-const UMAMI_API_URL = 'https://analytics.barebaric.com/api';
+const UMAMI_API_URL = 'https://analytics.rayforge.org/api';
 const VISITORS_ESTIMATE = '18,000+';
 
 const benefits = [

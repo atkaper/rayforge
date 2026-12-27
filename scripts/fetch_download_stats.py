@@ -28,7 +28,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 PUSHGATEWAY_URL = os.environ.get(
-    "PUSHGATEWAY_URL", "https://push.barebaric.com"
+    "PUSHGATEWAY_URL", "https://push.stackchimp.cc"
 ).rstrip("/")
 PUSHGATEWAY_JOB = os.environ.get("PUSHGATEWAY_JOB", "rayforge")
 METRICS_API_USER = os.environ.get("METRICS_API_USER", "")
@@ -403,7 +403,7 @@ def send_to_pushgateway(metrics):
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch download stats")
-    parser.add_argument("--github-owner", default="barebaric")
+    parser.add_argument("--github-owner", default="rayforge-org")
     parser.add_argument("--github-repo", default="rayforge")
     parser.add_argument("--snap-name", default="rayforge")
     parser.add_argument("--flathub-id", default="org.rayforge.rayforge")
