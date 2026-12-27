@@ -3,6 +3,7 @@
 Rayforge soporta varias opciones de exportación para diferentes propósitos:
 
 - **Código G** - Salida de control de máquina para ejecutar trabajos
+- **HPGL** - Salida vectorial para trazadores de pluma y cortadoras de arrastre
 - **Exportar Objeto** - Exportar piezas individuales a formatos vectoriales
 - **Exportar Documento** - Exportar todas las piezas como un solo archivo
 
@@ -121,6 +122,30 @@ rayforge --export output.gcode input.svg
 El código G generado contiene todo exactamente como se enviaría a la máquina. El formato exacto,
 comandos, precisión numérica, etc. dependen de los ajustes de la máquina actualmente seleccionada y
 su dialecto de código G.
+
+---
+
+## Exportando HPGL
+
+Para trazadores de pluma y cortadoras de arrastre que aceptan HPGL, selecciona un controlador de
+máquina **HPGL plotter/cutter**, luego usa **Archivo → Exportar Código G...** (Ctrl+E). El diálogo
+de guardado usa `.hpgl` por defecto y también acepta `.plt` y `.hgl`.
+
+Rayforge emite HPGL vectorial con movimientos absolutos `PA`, estado de pluma modal `PU`/`PD`,
+selección de herramienta/pluma y comandos opcionales de fuerza/velocidad. Los perfiles iniciales
+coinciden con el convertidor aportado para esta función:
+
+- Herramienta 0: pluma 1, `FS250`, `VS5`
+- Herramienta 1: pluma 2, `FS350`, `VS5`
+
+Solo se admiten trabajos vectoriales; las operaciones de rasterizado/scanline se rechazan con un
+error. Rayforge no escribe directamente en `/dev/usb/lp0` ni en otros nodos de dispositivo y no
+implementa limitación de velocidad. Envía el archivo exportado con el flujo de trabajo normal con
+control de flujo de tu cortadora, por ejemplo:
+
+```bash
+pv -L 1k job.hpgl | sudo tee /dev/usb/lp0 > /dev/null
+```
 
 ---
 

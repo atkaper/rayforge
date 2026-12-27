@@ -1,0 +1,76 @@
+"""HPGL encoder routing through the Rayforge driver seam."""
+
+import asyncio
+import json
+
+import pytest
+from raygeo.ops import Ops
+from raygeo.ops.convert import HpglSpec
+
+from rayforge.core.doc import Doc
+from rayforge.machine.driver import find_driver_cls
+from rayforge.machine.driver.hpgl import HpglPlotterDriver
+from rayforge.machine.driver.hpgl.encoder import (
+    build_hpgl_context,
+    build_hpgl_spec,
+)
+from rayforge.machine.models.laser import LaserHead
+
+
+@pytest.fixture(autouse=True)
+def _zero_debounce(zero_debounce_delay):
+    """Apply zero debounce delay to all tests in this file."""
+
+
+class TestHpglEncoderRouting:
+    async def _setup_machine(self, machine, task_mgr):
+        machine.auto_connect = False
+        machine.add_head(LaserHead())
+        machine.set_driver(HpglPlotterDriver, {})
+        await asyncio.to_thread(task_mgr.wait_until_settled, 5000)
+        await asyncio.sleep(0.1)
+        await asyncio.to_thread(task_mgr.wait_until_settled, 5000)
+        return machine
+
+    @pytest.mark.asyncio
+    async def test_context_from_machine(self, machine, task_mgr):
+        await self._setup_machine(machine, task_mgr)
+
+        context = build_hpgl_context(machine, Doc())
+
+        assert context["units_per_mm"] == 40.0
+        assert context["default_head_uid"] == machine.get_default_head().uid
+        assert context["heads"][0]["tool_number"] == 0
+        assert context["tool_profiles"][0] == {
+            "tool_number": 0,
+            "pen": 1,
+            "force": 250,
+            "speed": 5,
+        }
+        assert isinstance(build_hpgl_spec(machine, Doc(), Ops()), HpglSpec)
+        assert find_driver_cls("HpglPlotterDriver") is HpglPlotterDriver
+        assert HpglPlotterDriver.uses_gcode is False
+
+    @pytest.mark.asyncio
+    async def test_driver_selects_hpgl_spec_and_encodes(
+        self, machine, task_mgr
+    ):
+        await self._setup_machine(machine, task_mgr)
+
+        encoder = HpglPlotterDriver.create_native_encoder(
+            machine, Doc(), Ops()
+        )
+        assert isinstance(encoder.spec, HpglSpec)
+        context = json.loads(encoder.spec.context_json)
+        assert context["default_head_uid"] == machine.get_default_head().uid
+
+        ops = Ops()
+        ops.move_to(0.0, 0.0, 0.0)
+        ops.line_to(10.0, 0.0, 0.0)
+        out = ops.encode(encoder)
+
+        assert out.text is not None
+        assert "IN;" in out.text
+        assert "SP1;" in out.text
+        assert "PA400,0;" in out.text
+        assert "PD;" in out.text

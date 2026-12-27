@@ -1,7 +1,7 @@
 ---
 description:
-  "Export G-code from Rayforge to run on your laser cutter. Generate output files compatible with
-  GRBL and Smoothieware controllers."
+  "Export G-code or HPGL from Rayforge to run on your laser cutter, plotter, or drag cutter.
+  Generate output files compatible with GRBL, Smoothieware, and HPGL controllers."
 ---
 
 # Exporting from Rayforge
@@ -9,6 +9,7 @@ description:
 Rayforge supports several export options for different purposes:
 
 - **G-code** - Machine control output for running jobs
+- **HPGL** - Vector output for pen plotters and drag cutters
 - **Object Export** - Export individual workpieces to vector formats
 - **Document Export** - Export all workpieces as a single file
 
@@ -127,6 +128,29 @@ rayforge --export output.gcode input.svg
 Generated G-code contains everything exactly as it would be sent to the machine. The exact format,
 commands, numeric precision, etc. depends on the settings of the currently selected machine and its
 G-code dialect.
+
+---
+
+## Exporting HPGL
+
+For pen plotters and drag cutters that accept HPGL, select an **HPGL plotter/cutter** machine
+driver, then use **File → Export G-code...** (Ctrl+E). The save dialog defaults to `.hpgl` and also
+accepts `.plt` and `.hgl`.
+
+Rayforge emits vector HPGL using absolute `PA` moves with modal `PU`/`PD` pen state, tool/pen
+selection, and optional force/velocity commands. The initial profiles match the converter
+contributed for this feature:
+
+- Tool 0: pen 1, `FS250`, `VS5`
+- Tool 1: pen 2, `FS350`, `VS5`
+
+Only vector jobs are supported; raster/scanline operations are rejected with an error. Rayforge does
+not write directly to `/dev/usb/lp0` or other device nodes and does not implement throttling. Spool
+the exported file with your cutter's normal flow-controlled workflow, for example:
+
+```bash
+pv -L 1k job.hpgl | sudo tee /dev/usb/lp0 > /dev/null
+```
 
 ---
 

@@ -24,6 +24,7 @@ from .grbl import (
     GrblSerialSimpleDriver,
     GrblTelnetDriver,
 )
+from .hpgl import HpglPlotterDriver
 from .marlin import MarlinSerialDriver
 from .octoprint import OctoPrintDriver
 from .remote_driver import RaydriverRemoteDriver
@@ -82,6 +83,7 @@ __all__ = [
     "GrblSerialDriver",
     "GrblSerialSimpleDriver",
     "GrblTelnetDriver",
+    "HpglPlotterDriver",
     "MarlinSerialDriver",
     "NoDeviceDriver",
     "OctoPrintDriver",

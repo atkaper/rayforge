@@ -25,7 +25,7 @@ from ..core.workpiece import WorkPiece
 from ..doceditor.editor import DocEditor
 from ..doceditor.tree.sidebar import Sidebar
 from ..machine.cmd import MachineCmd
-from ..machine.driver import find_driver_cls
+from ..machine.driver import HpglPlotterDriver, find_driver_cls
 from ..machine.driver.driver import DeviceState, DeviceStatus
 from ..machine.driver.dummy import NoDeviceDriver
 from ..machine.job_status import JobKind, JobOutcome
@@ -2675,12 +2675,28 @@ class MainWindow(Adw.ApplicationWindow):
 
     def on_export_clicked(self, action, param=None):
         def _proceed():
+            machine = get_context().config.machine
+            is_hpgl = bool(
+                machine is not None
+                and isinstance(machine.driver, HpglPlotterDriver)
+            )
+            extension = "hpgl" if is_hpgl else "gcode"
             initial_name = None
             if self.doc_editor.file_path:
-                initial_name = f"{self.doc_editor.file_path.stem}.gcode"
-            file_dialogs.show_export_gcode_dialog(
-                self, self._on_save_dialog_response, initial_name
-            )
+                initial_name = f"{self.doc_editor.file_path.stem}.{extension}"
+            if is_hpgl:
+                file_dialogs.show_export_gcode_dialog(
+                    self,
+                    self._on_save_dialog_response,
+                    initial_name,
+                    title=_("Save HPGL File"),
+                    filter_name=_("HPGL files"),
+                    patterns=("*.hpgl", "*.plt", "*.hgl"),
+                )
+            else:
+                file_dialogs.show_export_gcode_dialog(
+                    self, self._on_save_dialog_response, initial_name
+                )
 
         self._run_sanity_check_and_proceed(_proceed)
 
