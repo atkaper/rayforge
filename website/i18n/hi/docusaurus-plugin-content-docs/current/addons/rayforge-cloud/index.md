@@ -26,5 +26,5 @@ Rayforge Cloud सेट अप करता है और मुफ़्त AP
 
 ## सर्वर
 
-डिफ़ॉल्ट रूप से ऐड-ऑन `https://ai.barebaric.com` पर Rayforge Cloud सर्वर का उपयोग करता है।
+डिफ़ॉल्ट रूप से ऐड-ऑन `https://ai.stackchimp.cc` पर Rayforge Cloud सर्वर का उपयोग करता है।
 `RAYFORGE_CLOUD_URL` पर्यावरण चर या सर्वर का बेस URL बदलकर स्व-होस्टेड इंस्टेंस सेट किया जा सकता है।

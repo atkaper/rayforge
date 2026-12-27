@@ -28,6 +28,6 @@ a mantém apenas no arquivo de configurações do addon, legível somente pelo p
 
 ## Servidor
 
-Por padrão, o addon usa o servidor Rayforge Cloud em `https://ai.barebaric.com`. Uma instância
+Por padrão, o addon usa o servidor Rayforge Cloud em `https://ai.stackchimp.cc`. Uma instância
 auto-hospedada pode ser configurada com a variável de ambiente `RAYFORGE_CLOUD_URL` ou editando a
 URL do servidor.

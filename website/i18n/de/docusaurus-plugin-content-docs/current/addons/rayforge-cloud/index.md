@@ -28,6 +28,6 @@ Addons.
 
 ## Server
 
-Standardmäßig verwendet das Addon den Rayforge-Cloud-Server unter `https://ai.barebaric.com`. Eine
+Standardmäßig verwendet das Addon den Rayforge-Cloud-Server unter `https://ai.stackchimp.cc`. Eine
 selbst gehostete Instanz lässt sich über die Umgebungsvariable `RAYFORGE_CLOUD_URL` oder die
 Server-URL konfigurieren.
