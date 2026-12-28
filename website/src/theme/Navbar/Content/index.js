@@ -31,6 +31,9 @@ export default function NavbarContent() {
 
   const locale = i18n.currentLocale;
   const localeBaseUrl = i18n.localeConfigs?.[locale]?.baseUrl || '/';
+  const shopLocale =
+    (siteNav.locales || []).find((entry) => entry.code === locale)?.shop ||
+    locale.replace(/-/g, '_');
 
   const options = {
     host: 'site',
@@ -38,6 +41,7 @@ export default function NavbarContent() {
     pathname: location?.pathname || '/',
     locale,
     defaultLocale: i18n.defaultLocale || 'en',
+    shopLocale,
     localeBaseUrl,
     showThemeToggle: true,
     mobileMenuOpen: Boolean(mobileSidebar?.shown),
