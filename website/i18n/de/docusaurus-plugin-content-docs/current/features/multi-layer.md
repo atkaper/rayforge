@@ -76,10 +76,13 @@ Ein Workflow ist eine geordnete Liste von Schritten, die von oben nach unten lä
   Maschinenkoordinaten angewendet werden.
 
 Der Bereich **Operationen** listet die Workflows in globaler Ausführungsreihenfolge. Ziehe einen
-Workflow, um ihn in dieser Reihenfolge zu verschieben, und verwende das Kontextmenü, um ihn
-umzubenennen, seine Einstellungen zu öffnen, ihn zu aktivieren oder zu deaktivieren oder ihn zu
-löschen. Die **+**-Schaltfläche im Bereichskopf fügt einen Workflow mit der nächsten Farbe der
-Palette hinzu; das Farbfeld daneben lässt dich zuerst eine eigene Farbe wählen.
+Workflow, um ihn in dieser Reihenfolge zu verschieben. Klicke mit der rechten Maustaste auf einen
+Workflow, um einen Schritt hinzuzufügen, seine Einstellungen zu öffnen, ihn umzubenennen, ihn zu
+aktivieren oder zu deaktivieren oder ihn zu löschen. Die **+**-Schaltfläche im Bereichskopf fragt
+zuerst nach dem Workflow-Typ, **Schritt für Schritt** oder **Teil für Teil**, und fügt ihn dann mit
+der nächsten Farbe der Palette hinzu und öffnet seine Einstellungen. Die Farbfelder unter der Liste
+fügen weiterhin den Standardtyp in einer gewählten Farbe hinzu, und die Schaltfläche für eine eigene
+Farbe lässt dich zuerst eine andere Farbe wählen.
 
 ### Workflow-Typen
 

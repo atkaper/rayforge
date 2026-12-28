@@ -22,6 +22,8 @@ from ...core.setup import Setup
 from ...core.step import Step
 from ...core.stock import StockItem
 from ...core.workflow import Workflow
+from ...core.workflow_registry import workflow_registry
+from ...ui_gtk.shared.popover_menu import PopoverMenu
 from .add_workflow_button import WorkflowBar
 from .drag_drop import DragController
 from .node import NodeRow, show_row_menu
@@ -57,6 +59,7 @@ class DocumentTree(Gtk.Box):
         self.workflow_requested = Signal()
         self.workflow_enabled_toggled = Signal()
         self.workflow_settings_requested = Signal()
+        self.workflow_step_add_requested = Signal()
         self.workflow_delete_requested = Signal()
         self.step_settings_requested = Signal()
         self.step_enabled_toggled = Signal()
@@ -231,10 +234,42 @@ class DocumentTree(Gtk.Box):
     def _on_workflow_requested(self, bar, color: str):
         self.workflow_requested.send(self, color=color)
 
-    def on_section_add(self, spec: NodeSpec):
+    def on_section_add(self, spec: NodeSpec, anchor: Gtk.Widget | None = None):
         """Reports a section's add button press."""
-        if spec.section is not None:
-            self.add_requested.send(self, section=spec.section)
+        if spec.section is None:
+            return
+        if spec.section == "operations":
+            self._show_workflow_type_menu(anchor)
+            return
+        self.add_requested.send(self, section=spec.section)
+
+    def _show_workflow_type_menu(self, anchor: Gtk.Widget | None):
+        """Asks which workflow type the add button should create."""
+        if anchor is None:
+            self.add_requested.send(self, section="operations")
+            return
+        popup = PopoverMenu(
+            items=[
+                (
+                    workflow_cls.TYPELABEL or workflow_cls.__name__,
+                    workflow_cls,
+                )
+                for workflow_cls in workflow_registry.all()
+            ]
+        )
+        popup.set_parent(anchor)
+        popup.popup()
+        popup.connect("closed", self._on_workflow_type_menu_closed)
+
+    def _on_workflow_type_menu_closed(self, popup: PopoverMenu):
+        workflow_cls = popup.selected_item
+        if workflow_cls is None:
+            return
+        self.add_requested.send(
+            self,
+            section="operations",
+            workflow_cls=workflow_cls,
+        )
 
     def on_setup_activated(self, spec: NodeSpec):
         """Reports a setup row's active checkbox."""

@@ -83,31 +83,33 @@ principales:
 - **Operaciones**: todos los flujos de trabajo en orden global de ejecución, con sus pasos y las
   piezas sobre las que opera cada paso.
 
-Cada encabezado de sección muestra el número de elementos que contiene y un botón **+** que añade
-ese tipo de elemento directamente: material, piezas importadas, una configuración o un flujo de
-trabajo. Haz doble clic en un material para editar sus propiedades; al añadir una configuración se
-abre su diálogo de ajustes, y al añadir un flujo de trabajo también se abre el suyo. Una
-configuración usada por un flujo de trabajo no se puede eliminar; elimina primero ese flujo de
-trabajo. Las secciones vacías muestran una breve indicación en lugar de filas secundarias. Haz clic
-en el encabezado de una sección para plegarla o desplegarla. Los flujos de trabajo y sus pasos
-aparecen desplegados de forma predeterminada, de modo que las piezas sobre las que opera cada paso
-sean visibles de inmediato; haz clic en el encabezado de un flujo de trabajo o de un paso para
+Cada encabezado de sección muestra el número de elementos que contiene y un botón **+**. El
+material, las piezas importadas y las configuraciones se añaden directamente; el botón **+** de
+Operaciones pregunta primero si el flujo de trabajo es **Paso a paso** o **Pieza a pieza**. Haz
+doble clic en un material para editar sus propiedades; al añadir una configuración se abre su
+diálogo de ajustes, y al añadir un flujo de trabajo se abre su diálogo de ajustes después de elegir
+su tipo. Una configuración usada por un flujo de trabajo no se puede eliminar; elimina primero ese
+flujo de trabajo. Las secciones vacías muestran una breve indicación en lugar de filas secundarias.
+Haz clic en el encabezado de una sección para plegarla o desplegarla. Los flujos de trabajo y sus
+pasos aparecen desplegados de forma predeterminada, de modo que las piezas sobre las que opera cada
+paso sean visibles de inmediato; haz clic en el encabezado de un flujo de trabajo o de un paso para
 plegarlo o desplegarlo. Arrastra una pieza a un flujo de trabajo para añadirla a todos sus pasos, o
 a un paso para añadirla solo allí. Si arrastras una pieza que ya pertenece a un paso sobre otro
 paso, se mueve: sobre una pieza de ese paso ocupa su posición, y sobre el encabezado del paso se
 añade al final. Suéltala sobre otra pieza de la misma lista para reordenar ambas, o sobre un grupo
 para moverla dentro de ese grupo. Una línea marca dónde caerá la pieza, y su sangría indica a qué
 lista se une. Los grupos y los flujos de trabajo también se pueden arrastrar para reordenarlos. Haz
-clic derecho en una pieza para quitarla de su paso o eliminarla del documento. Haz clic en una pieza
-para seleccionarla, haz clic con <kbd>shift</kbd> en otra fila para ampliar la selección a las filas
-intermedias, y haz clic con <kbd>ctrl</kbd> en una fila para añadirla o quitarla. Con
-<kbd>ctrl</kbd>+<kbd>shift</kbd>-clic añades un intervalo a la selección actual. La selección se
-refleja en el lienzo y en el panel de propiedades, por lo que varias piezas se pueden mover,
-alinear, distribuir o agrupar juntas. Pulsa <kbd>espacio</kbd> mientras la barra lateral tiene el
-foco para mostrar u ocultar los elementos seleccionados. Ocultar una pieza o un grupo quita solo su
-imagen del lienzo; las trayectorias de los pasos que la tienen como destino siguen visibles. Cada
-paso guarda su propia lista de piezas; un paso sin piezas no se ejecuta para ninguna. El lienzo
-muestra todas las piezas y materiales del
+clic derecho en una pieza para quitarla de su paso o eliminarla del documento. Haz clic derecho en
+un flujo de trabajo para añadir un paso, abrir sus ajustes, renombrarlo, activarlo o desactivarlo, o
+eliminarlo. Haz clic en una pieza para seleccionarla, haz clic con <kbd>shift</kbd> en otra fila
+para ampliar la selección a las filas intermedias, y haz clic con <kbd>ctrl</kbd> en una fila para
+añadirla o quitarla. Con <kbd>ctrl</kbd>+<kbd>shift</kbd>-clic añades un intervalo a la selección
+actual. La selección se refleja en el lienzo y en el panel de propiedades, por lo que varias piezas
+se pueden mover, alinear, distribuir o agrupar juntas. Pulsa <kbd>espacio</kbd> mientras la barra
+lateral tiene el foco para mostrar u ocultar los elementos seleccionados. Ocultar una pieza o un
+grupo quita solo su imagen del lienzo; las trayectorias de los pasos que la tienen como destino
+siguen visibles. Cada paso guarda su propia lista de piezas; un paso sin piezas no se ejecuta para
+ninguna. El lienzo muestra todas las piezas y materiales del
 
 El objetivo de un paso también puede ser un grupo en lugar de una pieza suelta. Si arrastras un
 grupo sobre un paso o un flujo de trabajo, el grupo se asigna como un solo objetivo en vez de

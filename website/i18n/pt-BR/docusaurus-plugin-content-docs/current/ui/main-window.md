@@ -80,31 +80,33 @@ principais:
 - **Operações**: todos os fluxos de trabalho na ordem global de execução, com suas etapas e as peças
   sobre as quais cada etapa opera.
 
-Cada cabeçalho de seção mostra a quantidade de itens que ela contém e um botão **+** que adiciona
-esse tipo de item diretamente: material, peças importadas, uma configuração ou um fluxo de trabalho.
-Clique duas vezes em um item de material para editar suas propriedades; adicionar uma configuração
-abre sua janela de ajustes, e adicionar um fluxo de trabalho também abre a dele. Uma configuração
-usada por um fluxo de trabalho não pode ser excluída; exclua primeiro esse fluxo de trabalho. Seções
-vazias mostram uma breve indicação em vez de linhas filhas. Clique no cabeçalho de uma seção para
-recolhê-la ou expandi-la. Os fluxos de trabalho e suas etapas começam expandidos, de modo que as
-peças sobre as quais cada etapa opera fiquem visíveis imediatamente; clique no cabeçalho de um fluxo
-de trabalho ou de uma etapa para recolhê-lo ou expandi-lo. Arraste uma peça para um fluxo de
-trabalho para adicioná-la a todas as etapas desse fluxo, ou para uma etapa para adicioná-la apenas
-ali. Arrastar uma peça que já pertence a uma etapa para outra etapa a move: sobre uma peça dessa
-etapa ela assume essa posição, e sobre o cabeçalho da etapa ela é adicionada ao fim. Solte-a sobre
-outra peça da mesma lista para reordenar as duas, ou sobre um grupo para movê-la para dentro dele.
-Uma linha marca onde a peça vai cair, e o seu recuo mostra a qual lista ela se junta. Grupos e
+Cada cabeçalho de seção mostra a quantidade de itens que ela contém e um botão **+**. Material,
+peças importadas e configurações são adicionados diretamente; o botão **+** de **Operações**
+pergunta primeiro se o fluxo de trabalho é **Passo a passo** ou **Peça a peça**. Clique duas vezes
+em um item de material para editar suas propriedades; adicionar uma configuração abre sua janela de
+ajustes, e adicionar um fluxo de trabalho abre sua janela de ajustes após escolher o tipo. Uma
+configuração usada por um fluxo de trabalho não pode ser excluída; exclua primeiro esse fluxo de
+trabalho. Seções vazias mostram uma breve indicação em vez de linhas filhas. Clique no cabeçalho de
+uma seção para recolhê-la ou expandi-la. Os fluxos de trabalho e suas etapas começam expandidos, de
+modo que as peças sobre as quais cada etapa opera fiquem visíveis imediatamente; clique no cabeçalho
+de um fluxo de trabalho ou de uma etapa para recolhê-lo ou expandi-lo. Arraste uma peça para um
+fluxo de trabalho para adicioná-la a todas as etapas desse fluxo, ou para uma etapa para adicioná-la
+apenas ali. Arrastar uma peça que já pertence a uma etapa para outra etapa a move: sobre uma peça
+dessa etapa ela assume essa posição, e sobre o cabeçalho da etapa ela é adicionada ao fim. Solte-a
+sobre outra peça da mesma lista para reordenar as duas, ou sobre um grupo para movê-la para dentro
+dele. Uma linha marca onde a peça vai cair, e o seu recuo mostra a qual lista ela se junta. Grupos e
 fluxos de trabalho também podem ser arrastados para reordená-los. Clique com o botão direito em uma
-peça para removê-la da etapa ou excluí-la do documento. Clique em uma peça para selecioná-la, clique
-com <kbd>shift</kbd> em outra linha para estender a seleção até as linhas intermediárias e clique
-com <kbd>ctrl</kbd> em uma linha para adicioná-la ou removê-la. Um clique com
-<kbd>ctrl</kbd>+<kbd>shift</kbd> adiciona o intervalo à seleção atual. A seleção é refletida na tela
-e no painel de propriedades, então várias peças podem ser movidas, alinhadas, distribuídas ou
-agrupadas juntas. Pressione <kbd>espaço</kbd> enquanto a barra lateral estiver em foco para ocultar
-ou mostrar os itens selecionados. Ocultar uma peça ou um grupo remove apenas a imagem dela da tela;
-as trajetórias das etapas que a têm como alvo continuam visíveis. Cada etapa armazena sua própria
-lista de peças; uma etapa sem peças não é executada para nenhuma peça. A tela mostra todas as peças
-e materiais do documento.
+peça para removê-la da etapa ou excluí-la do documento. Clique com o botão direito em um fluxo de
+trabalho para adicionar um passo, abrir suas configurações, renomeá-lo, ativá-lo ou desativá-lo, ou
+excluí-lo. Clique em uma peça para selecioná-la, clique com <kbd>shift</kbd> em outra linha para
+estender a seleção até as linhas intermediárias e clique com <kbd>ctrl</kbd> em uma linha para
+adicioná-la ou removê-la. Um clique com <kbd>ctrl</kbd>+<kbd>shift</kbd> adiciona o intervalo à
+seleção atual. A seleção é refletida na tela e no painel de propriedades, então várias peças podem
+ser movidas, alinhadas, distribuídas ou agrupadas juntas. Pressione <kbd>espaço</kbd> enquanto a
+barra lateral estiver em foco para ocultar ou mostrar os itens selecionados. Ocultar uma peça ou um
+grupo remove apenas a imagem dela da tela; as trajetórias das etapas que a têm como alvo continuam
+visíveis. Cada etapa armazena sua própria lista de peças; uma etapa sem peças não é executada para
+nenhuma peça. A tela mostra todas as peças e materiais do documento.
 
 O alvo de uma etapa também pode ser um grupo em vez de uma peça isolada. Ao arrastar um grupo sobre
 uma etapa ou um fluxo de trabalho, o grupo é atribuído como um único alvo em vez de ser dividido em

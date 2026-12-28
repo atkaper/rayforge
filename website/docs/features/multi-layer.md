@@ -71,9 +71,11 @@ A workflow is an ordered list of steps that runs from top to bottom. It carries:
   coordinates.
 
 The **Operations** section lists the workflows in global run order. Drag a workflow to move it in
-that order, and use the context menu to rename it, open its settings, enable or disable it, or
-delete it. The **+** button in the section header adds a workflow with the next palette color; the
-color swatch next to it lets you pick a custom color first.
+that order. Right-click a workflow to add a step, open its settings, rename it, enable or disable
+it, or delete it. The **+** button in the section header asks for the workflow type, **Step by
+Step** or **Part by Part**, before adding it with the next palette color and opening its settings.
+The color swatches below the list still add the default type in a chosen color, and the custom-color
+button lets you pick another color first.
 
 ### Workflow Types
 

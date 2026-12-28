@@ -24,6 +24,9 @@ from ...ui_gtk.doceditor.stock_properties_dialog import (
 from ...ui_gtk.doceditor.workflow_settings_dialog import (
     WorkflowSettingsDialog,
 )
+from ...ui_gtk.doceditor.workflow_step_list import (
+    add_step_with_popover,
+)
 from .document_tree import DocumentTree
 from .specs import uids_with_target_at
 
@@ -81,6 +84,9 @@ class Sidebar(Gtk.Widget):
         )
         self.tree.workflow_settings_requested.connect(
             self._on_workflow_settings_requested
+        )
+        self.tree.workflow_step_add_requested.connect(
+            self._on_workflow_step_add_requested
         )
         self.tree.workflow_delete_requested.connect(
             self._on_workflow_delete_requested
@@ -221,7 +227,12 @@ class Sidebar(Gtk.Widget):
 
     # ── Section actions ───────────────────────────────────────────
 
-    def _on_section_add_requested(self, sender, section: str):
+    def _on_section_add_requested(
+        self,
+        sender,
+        section: str,
+        workflow_cls: type[Workflow] | None = None,
+    ):
         if self._doc is None:
             return
         self.tree.expand_section(section)
@@ -235,7 +246,9 @@ class Sidebar(Gtk.Widget):
             self._open_setup_settings(setup)
         elif section == "operations":
             color = self.editor.workflow.next_unused_color()
-            self._on_workflow_requested(sender, color)
+            self._on_workflow_requested(
+                sender, color, workflow_cls=workflow_cls
+            )
 
     # ── Setup actions ─────────────────────────────────────────────
 
@@ -386,13 +399,22 @@ class Sidebar(Gtk.Widget):
             for item in items:
                 self.editor.edit.set_item_visibility(item, visible)
 
-    def _on_workflow_requested(self, sender, color: str):
+    def _on_workflow_requested(
+        self,
+        sender,
+        color: str,
+        workflow_cls: type[Workflow] | None = None,
+    ):
         if self._doc is None:
             return
         setup = self._doc.active_setup
         if setup is None:
             return
-        workflow = default_workflow(self._doc.next_workflow_name())
+        name = self._doc.next_workflow_name()
+        if workflow_cls is not None:
+            workflow = workflow_cls(name)
+        else:
+            workflow = default_workflow(name)
         workflow.set_color(color)
         self.editor.workflow.add_workflow(setup, workflow)
         self.select_item(workflow)
@@ -408,6 +430,16 @@ class Sidebar(Gtk.Widget):
 
     def _on_workflow_settings_requested(self, sender, workflow: Workflow):
         self._open_workflow_settings(workflow)
+
+    def _on_workflow_step_add_requested(
+        self,
+        sender,
+        workflow: Workflow,
+        anchor: Gtk.Widget,
+    ):
+        if self._doc is None or workflow.doc is None:
+            return
+        add_step_with_popover(self.editor, workflow, anchor)
 
     def open_workflow_settings(
         self, workflow: Workflow

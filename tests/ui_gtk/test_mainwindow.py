@@ -16,7 +16,7 @@ from rayforge.core.color import ColorSet
 from rayforge.core.group import Group
 from rayforge.core.setup import Setup
 from rayforge.core.step import Step
-from rayforge.core.workflow import WorkflowByStep
+from rayforge.core.workflow import WorkflowByPart, WorkflowByStep
 from rayforge.core.workpiece import WorkPiece
 from rayforge.doceditor.tree.node import CheckMenuItem
 from rayforge.doceditor.tree.target_node import TargetNode
@@ -911,6 +911,81 @@ def test_sidebar_adds_a_workflow_from_its_section(app_and_window):
 
 
 @pytest.mark.ui
+def test_operations_add_button_asks_workflow_type(app_and_window, mocker):
+    _app, win = app_and_window
+    tree = win.sidebar.tree
+    spec = tree.find_row("section:operations").spec
+    doc = win.doc_editor.doc
+    count = len(doc.workflows)
+    created = []
+
+    class FakePopover:
+        def __init__(self, *, items=None, **kwargs):
+            self.items = list(items or [])
+            self.selected_item = None
+            self.closed_callbacks = []
+            created.append(self)
+
+        def set_parent(self, anchor):
+            self.anchor = anchor
+
+        def popup(self):
+            pass
+
+        def popdown(self):
+            pass
+
+        def connect(self, signal, callback):
+            if signal == "closed":
+                self.closed_callbacks.append(callback)
+
+    mocker.patch(
+        "rayforge.doceditor.tree.document_tree.PopoverMenu", FakePopover
+    )
+
+    tree.on_section_add(spec, tree)
+    process_events_for_duration(0.1)
+
+    assert len(created) == 1
+    popup = created[0]
+    assert [value for _label, value in popup.items] == [
+        WorkflowByStep,
+        WorkflowByPart,
+    ]
+    assert len(doc.workflows) == count
+
+    popup.selected_item = WorkflowByPart
+    for callback in popup.closed_callbacks:
+        callback(popup)
+    process_events_for_duration(0.2)
+
+    assert len(doc.workflows) == count + 1
+    assert isinstance(doc.workflows[-1], WorkflowByPart)
+    assert doc.workflows[-1].setup is doc.setups[0]
+    win.sidebar._close_workflow_settings()
+
+
+@pytest.mark.ui
+def test_workflow_context_menu_add_step_opens_step_picker(
+    app_and_window, mocker
+):
+    _app, win = app_and_window
+    workflow = win.doc_editor.doc.workflows[0]
+    row = win.sidebar.tree.find_row(workflow.uid)
+    assert row is not None
+    add_step = mocker.patch(
+        "rayforge.doceditor.tree.sidebar.add_step_with_popover"
+    )
+
+    items = row.menu_items()
+    add_item = next(item for item in items if item[0] == "Add Step…")
+    add_item[1]()
+    process_events_for_duration(0.2)
+
+    add_step.assert_called_once_with(win.sidebar.editor, workflow, row)
+
+
+@pytest.mark.ui
 def test_new_workflow_uses_the_active_setup(app_and_window):
     _app, win = app_and_window
     doc = win.doc_editor.doc
@@ -1507,8 +1582,11 @@ def test_workflow_context_menu_enables_the_workflow(app_and_window):
     assert not workflow.enabled
 
     items = tree.find_row(workflow.uid).menu_items()
-    entry = items[1]
-    assert not isinstance(entry, CheckMenuItem)
+    entry = next(
+        item
+        for item in items
+        if not isinstance(item, CheckMenuItem) and item[0] == "Enable Workflow"
+    )
     label, activate = entry
     assert label == "Enable Workflow"
     activate()
