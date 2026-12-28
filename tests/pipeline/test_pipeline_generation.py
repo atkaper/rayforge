@@ -16,6 +16,7 @@ from rayforge.core.source_asset_segment import SourceAssetSegment
 from rayforge.core.vectorization_spec import PassthroughSpec
 from rayforge.core.workpiece import WorkPiece
 from rayforge.image import SVG_RENDERER
+from rayforge.machine.job_monitor import JobMonitor
 from rayforge.machine.models.rotary_module import RotaryMode, RotaryModule
 from rayforge.pipeline.artifact import JobArtifact
 from rayforge.pipeline.intent_builder import IntentBuilder
@@ -587,6 +588,107 @@ class TestPipelineGeneration:
         with pipeline.artifact_store.checkout_handle(handle) as artifact:
             assert isinstance(artifact, JobArtifact)
             assert artifact.mapped_ops is not None
+
+        await asyncio.to_thread(task_mgr.wait_until_settled, 5000)
+
+    @pytest.mark.asyncio
+    async def test_rotary_axis_replacement_machine_ops_match_op_map(
+        self,
+        doc,
+        task_mgr,
+        context_initializer,
+        contour_step_class,
+    ):
+        """Machine-space ops stay aligned with the encoded op map.
+
+        Rotary axis replacement inserts feed-rate nodes during the
+        machine transform, so the machine-space command list is longer
+        than the world-space one. The job monitor and driver estimates
+        must index the machine-space ops the encoder consumed; indexing
+        the world-space ops shifted every progress update and made the
+        ETA collapse and completed jobs look truncated.
+        """
+        machine = context_initializer.machine
+        rm = RotaryModule()
+        rm.set_mode(RotaryMode.AXIS_REPLACEMENT)
+        rm.set_axis(Axis.A)
+        rm.set_mm_per_rotation(40.0)
+        machine.add_rotary_module(rm)
+
+        workpiece = WorkPiece(name="rotary.svg")
+        svg_data = (
+            b'<svg width="20mm" height="20mm" viewBox="0 0 20 20" '
+            b'xmlns="http://www.w3.org/2000/svg">'
+            b'<rect width="20" height="20" /></svg>'
+        )
+        source = SourceAsset(
+            Path(workpiece.name),
+            original_data=svg_data,
+            renderer=SVG_RENDERER,
+        )
+        doc.add_asset(source)
+        workpiece.source_segment = SourceAssetSegment(
+            source_asset_uid=source.uid,
+            pristine_geometry=Geometry(),
+            import_spec=ImportSpec(PassthroughSpec()),
+        )
+        workpiece.set_size(20, 20)
+        workpiece.pos = 10, 10
+        doc.add_workpiece(workpiece)
+
+        setup = doc.setups[0]
+        setup.set_rotary_enabled(True)
+        setup.set_rotary_module_uid(rm.uid)
+        setup.set_rotary_diameter(40.0)
+        step = contour_step_class.create(context_initializer)
+        step.cut_speed = 500
+        setup.workflows[0].add_step(step)
+
+        pipeline = Pipeline(
+            doc,
+            task_mgr,
+            context_initializer.artifact_store,
+            machine,
+        )
+        handle = await asyncio.wait_for(
+            pipeline.generate_job_artifact_async(), timeout=10
+        )
+        assert handle is not None
+
+        with pipeline.artifact_store.checkout_handle(handle) as artifact:
+            assert isinstance(artifact, JobArtifact)
+            machine_ops = artifact.machine_ops
+            assert machine_ops is not artifact.ops
+            assert machine_ops.len() > artifact.ops.len()
+
+            op_map = artifact.op_map
+            assert op_map is not None
+            assert op_map.op_count == machine_ops.len()
+            reported = {
+                op_index
+                for line in range(op_map.line_count)
+                if (op_index := op_map.op_for_line(line)) is not None
+            }
+            assert max(reported) < machine_ops.len()
+
+            estimated = machine_ops.estimate_time(
+                machine.max_cut_speed,
+                machine.max_travel_speed,
+                machine.acceleration,
+            )
+            assert estimated == pytest.approx(artifact.time_estimate, rel=0.05)
+            monitor = JobMonitor(
+                machine_ops,
+                machine=machine,
+                estimated_seconds=estimated,
+                default_feed_rate=machine.max_cut_speed,
+                default_rapid_rate=machine.max_travel_speed,
+                acceleration=machine.acceleration,
+            )
+            for op_index in sorted(reported):
+                monitor.update_progress(op_index)
+            assert monitor.status.progress_fraction == pytest.approx(1.0)
+            assert monitor.status.eta_seconds == pytest.approx(0.0)
 
         await asyncio.to_thread(task_mgr.wait_until_settled, 5000)
 

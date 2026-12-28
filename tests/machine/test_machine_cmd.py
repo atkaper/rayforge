@@ -302,6 +302,58 @@ class TestMachineCmdJobMonitoring:
         assert machine_cmd._current_monitor is None
 
     @pytest.mark.asyncio
+    async def test_send_monitors_machine_ops(
+        self,
+        machine_cmd,
+        doc_editor,
+        machine,
+        simple_ops,
+        mocker,
+    ):
+        """The monitor and driver use the machine-space ops.
+
+        The encoded op map refers to the machine-space command list;
+        indexing the world-space ops would shift every progress update.
+        """
+        machine_ops = Ops()
+        machine_ops.move_to(10, 10, 0)
+        machine_ops.set_feed_rate(500)
+        machine_ops.line_to(20, 10, 0)
+        encoded = encode_gcode(machine_ops, machine, Doc())
+        artifact = JobArtifact(
+            ops=simple_ops,
+            distance=simple_ops.distance(),
+            generation_id=1,
+            encoded_output=encoded,
+            machine_ops=machine_ops,
+        )
+        seen = {}
+
+        async def fake_run(encoded, doc, ops, on_command_done=None):
+            seen["ops"] = ops
+            monitor = machine_cmd.current_monitor
+            seen["monitor_ops"] = monitor.ops
+            seen["estimated"] = monitor.estimated_seconds
+            machine.driver.job_finished.send(machine.driver)
+
+        mocker.patch.object(machine.driver, "run", side_effect=fake_run)
+
+        await machine_cmd._run_send_action(
+            artifact, machine, on_progress=lambda metrics: None
+        )
+        await asyncio.sleep(0)
+        await doc_editor.wait_until_settled()
+
+        expected = machine_ops.estimate_time(
+            machine.max_cut_speed,
+            machine.max_travel_speed,
+            machine.acceleration,
+        )
+        assert seen["ops"] is machine_ops
+        assert seen["monitor_ops"] is machine_ops
+        assert seen["estimated"] == pytest.approx(expected)
+
+    @pytest.mark.asyncio
     async def test_second_job_rejected_with_actionable_error(
         self, machine_cmd, doc_editor, machine, job_artifact
     ):
