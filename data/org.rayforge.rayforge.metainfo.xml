@@ -94,6 +94,69 @@
   </screenshots>
 
   <releases>
+    <release version="1.15.0" date="2026-12-28">
+      <description>
+        <p>HPGL export, an extended lens model and a sharper camera
+        workspace, workflow step actions and a workflow type picker,
+        depth map defaults, and OctoPrint and Epilog fixes</p>
+        <p>New Features:</p>
+        <ul>
+          <li>HPGL: export vector jobs as .hpgl, .plt or .hgl through
+          the new HPGL plotter/cutter driver, with per-tool force
+          settings and a Maximum VS calibration that maps each step's
+          Cut Speed to HPGL VS. Only vector jobs are supported;
+          raster operations are rejected (#1038, raygeo 2.10.0)</li>
+          <li>Camera: automatic lens calibration fits an extended
+          rational lens model for wide-angle cameras. Once at least 8
+          frames are captured, both models are evaluated on frames
+          left out of the fit and the extended one is used only if it
+          holds up; the result dialog names the chosen model, and
+          manual calibration gains k4–k6 fields</li>
+          <li>Workflows: right-click a workflow in the sidebar to add
+          a step. The Operations + button asks whether the new
+          workflow is Step by Step or Part by Part before adding it
+          and opening its settings</li>
+        </ul>
+        <p>Changes:</p>
+        <ul>
+          <li>Camera: the workspace renders directly from the
+          uncorrected camera frame at full resolution, keeping a
+          sharper image without a second interpolation; zoom changes
+          no longer stall the canvas, and stored calibrations and
+          alignments keep working</li>
+          <li>Depth map: Enhance Relief defaults to off, and the
+          Invert subtitle now says it reverses light and dark values
+          in the generated depth map</li>
+          <li>Dependencies: raygeo 2.10.0 replaces 2.9.8. It adds the
+          HPGL encoder and brings the OctoPrint WCS and Epilog
+          monochrome raster fixes below</li>
+        </ul>
+        <p>Bug Fixes:</p>
+        <ul>
+          <li>OctoPrint: WCS offset commands are formatted through
+          the machine's G-code dialect instead of one fixed layout,
+          so setting a WCS offset works with dialects that format
+          numbers differently (raygeo 2.10.0)</li>
+          <li>Epilog: monochrome raster rows use signed lengths and
+          PackBits compression, keep X at the left edge and reverse
+          packed bytes on return passes, fixing monochrome raster
+          output (raygeo 2.10.0)</li>
+          <li>Camera: dot sheet detection finds calibration sheets
+          among holes, screws, shadows and uneven light, and older
+          alignments keep their vertical position</li>
+          <li>UI: the saved sidebar width is applied before the
+          startup project loads, and sidebar row context menus stay
+          usable through activation</li>
+          <li>MCP: the canvas preview renders offscreen instead of
+          waiting for a redraw, so it works while the window is
+          hidden</li>
+        </ul>
+        <p>The exporting docs describe the HPGL driver and Cut Speed
+        to VS mapping, the camera docs describe the extended lens
+        model and k4–k6 fields, and the main-window and multi-layer
+        docs describe adding workflows and steps from the sidebar</p>
+      </description>
+    </release>
     <release version="1.15.0~beta7" date="2026-12-24">
       <description>
         <p>Restores the Windows executable and installer build on

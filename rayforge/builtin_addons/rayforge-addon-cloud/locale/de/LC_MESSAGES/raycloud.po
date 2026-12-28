@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:36+0100\n"
+"POT-Creation-Date: 2026-12-28 16:21+0100\n"
 "PO-Revision-Date: 2026-12-11 14:30+0100\n"
 "Last-Translator: German\n"
 "Language-Team: German\n"
@@ -245,8 +245,8 @@ msgid "Invert"
 msgstr "Invertieren"
 
 #: raycloud/services/depthmap/dialog.py
-msgid "Bright areas become the deepest cuts."
-msgstr "Helle Bereiche werden zu den tiefsten Schnitten."
+msgid "Reverses light and dark values in the generated depth map."
+msgstr "Kehrt helle und dunkle Werte in der erzeugten Tiefenkarte um."
 
 #: raycloud/services/depthmap/dialog.py
 msgid "Enhancement Strength"

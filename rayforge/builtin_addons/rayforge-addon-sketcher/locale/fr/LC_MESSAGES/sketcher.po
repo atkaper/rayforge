@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 12:21+0100\n"
+"POT-Creation-Date: 2026-12-08 16:27+0100\n"
 "PO-Revision-Date: 2025-10-15 07:10+0200\n"
 "Last-Translator: Samuel <knipknap@gmail.com>\n"
 "Language-Team: French\n"
@@ -71,6 +71,7 @@ msgid "Add Constraint"
 msgstr "Ajouter une contrainte"
 
 #: sketcher/core/commands/constraint_create.py
+#, python-brace-format
 msgid "Add {}"
 msgstr "Ajouter {}"
 
@@ -819,9 +820,11 @@ msgid "{app_name} Sketch"
 msgstr "Esquisse {app_name}"
 
 #: sketcher/image/importer.py
+#, python-brace-format
 msgid "Sketch file is invalid JSON: {}"
 msgstr "Le fichier d'esquisse est un JSON non valide : {}"
 
 #: sketcher/image/importer.py
+#, python-brace-format
 msgid "Failed to load sketch structure: {}"
 msgstr "Échec du chargement de la structure de l'esquisse : {}"

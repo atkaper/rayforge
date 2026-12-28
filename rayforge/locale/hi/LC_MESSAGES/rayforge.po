@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:27+0100\n"
+"POT-Creation-Date: 2026-12-28 18:28+0100\n"
 "PO-Revision-Date: 2026-09-27 22:58\n"
 "Last-Translator: Samuel Abels <knipknap@gmail.com>\n"
 "Language-Team: none\n"
@@ -66,6 +66,7 @@ msgid "Update"
 msgstr "अपडेट करें"
 
 #: rayforge/core/doc.py
+#, python-brace-format
 msgid "Setup {}"
 msgstr "सेटअप {}"
 
@@ -710,6 +711,46 @@ msgstr "रिमोट मशीन"
 #: rayforge/machine/driver/smoothie/smoothie_util.py
 msgid "Auto-configured via probe wizard"
 msgstr "प्रोब विज़ार्ड द्वारा स्वतः कॉन्फ़िगर"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL plotter/cutter"
+msgstr "HPGL प्लॉटर/कटर"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Export HPGL files for external plotters and cutters"
+msgstr "बाहरी प्लॉटर और कटर के लिए HPGL फ़ाइलें निर्यात करें"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid ""
+"Tool force values and the VS speed calibration. Cut speed from each step is "
+"mapped from 1..maximum cut speed to 1..Maximum VS."
+msgstr ""
+"टूल फ़ोर्स मान और VS गति कैलिब्रेशन। प्रत्येक चरण की कट गति 1..अधिकतम कट गति से "
+"1..अधिकतम VS तक मैप की जाती है।"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Tool 0 Force"
+msgstr "टूल 0 फ़ोर्स"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL FS force value for tool 0"
+msgstr "टूल 0 के लिए HPGL FS फ़ोर्स मान"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Tool 1 Force"
+msgstr "टूल 1 फ़ोर्स"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL FS force value for tool 1"
+msgstr "टूल 1 के लिए HPGL FS फ़ोर्स मान"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Maximum VS"
+msgstr "अधिकतम VS"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL VS value reached at the machine's maximum cut speed"
+msgstr "मशीन की अधिकतम कट गति पर पहुँचा HPGL VS मान"
 
 #: rayforge/machine/driver/epilog/epilog_driver.py
 msgid "Use the Epilog control panel for this operation"
@@ -1625,6 +1666,7 @@ msgid "Standard, ESP3D, Longer, or FluidNC variant"
 msgstr "स्टैंडर्ड, ESP3D, Longer, या FluidNC वेरिएंट"
 
 #: rayforge/machine/driver/grbl/grbl_network.py
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Standard"
 msgstr "मानक"
 
@@ -3643,6 +3685,7 @@ msgid "Move Head Here"
 msgstr "हेड यहाँ ले जाएँ"
 
 #: rayforge/ui_gtk/canvas2d/drag_drop_cmd.py rayforge/doceditor/edit_cmd.py
+#, python-brace-format
 msgid "Add {} Instance"
 msgstr "{} इंस्टेंस जोड़ें"
 
@@ -4397,8 +4440,16 @@ msgid "Poor — reach all corners"
 msgstr "कमज़ोर — सभी कोनों तक पहुँचें"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
+msgid "Calibrating…"
+msgstr "कैलिब्रेशन हो रहा है…"
+
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Calibration Failed"
 msgstr "कैलिब्रेशन विफल"
+
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
+msgid "Extended (wide-angle)"
+msgstr "विस्तारित (वाइड-एंगल)"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Calibration Complete"
@@ -4409,10 +4460,12 @@ msgstr "कैलिब्रेशन पूर्ण"
 msgid ""
 "RMS Error: {rms:.4f} pixels\n"
 "Quality: {quality}\n"
+"Lens model: {model}\n"
 "Frames used: {frames}"
 msgstr ""
 "RMS त्रुटि: {rms:.4f} पिक्सेल\n"
 "गुणवत्ता: {quality}\n"
+"लेंस मॉडल: {model}\n"
 "उपयोग किए गए फ़्रेम: {frames}"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
@@ -4520,6 +4573,22 @@ msgstr "रेडियल 3 (k3)"
 #: rayforge/ui_gtk/camera/lens_calibration_widget.py
 msgid "Third order radial distortion"
 msgstr "तृतीय कोटि रेडियल डिस्टॉर्शन"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 4 (k4)"
+msgstr "रेडियल 4 (k4)"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Extended model, wide lenses"
+msgstr "विस्तारित मॉडल, वाइड लेंस"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 5 (k5)"
+msgstr "रेडियल 5 (k5)"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 6 (k6)"
+msgstr "रेडियल 6 (k6)"
 
 #: rayforge/ui_gtk/camera/lens_calibration_widget.py
 #: rayforge/ui_gtk/camera/camera_preferences_page.py
@@ -5240,6 +5309,7 @@ msgid "Unmatched opening brace '{' found."
 msgstr "बिना मेल का उद्घाटन ब्रेस '{' मिला."
 
 #: rayforge/ui_gtk/machine/dialect_editor.py
+#, python-brace-format
 msgid "Empty braces '{}' are not allowed."
 msgstr "रिक्त ब्रेस '{}' की अनुमति नहीं है."
 
@@ -6200,10 +6270,12 @@ msgstr ""
 "सुरक्षित Z कम करें या अधिकतम यात्रा घटाएँ."
 
 #: rayforge/ui_gtk/machine/bed_mesh_page.py
+#, python-brace-format
 msgid "{} points · {}"
 msgstr "{} बिंदु · {}"
 
 #: rayforge/ui_gtk/machine/bed_mesh_page.py
+#, python-brace-format
 msgid "{}×{} grid, {} mm spacing"
 msgstr "{}×{} ग्रिड, {} मिमी अंतराल"
 
@@ -6736,6 +6808,7 @@ msgid "None (G-code export only)"
 msgstr "कोई नहीं (केवल G-code निर्यात)"
 
 #: rayforge/ui_gtk/machine/wizard_pages/review_page.py
+#, python-brace-format
 msgid "Unknown driver: {}"
 msgstr "अज्ञात ड्राइवर: {}"
 
@@ -8330,10 +8403,12 @@ msgid "_Proceed"
 msgstr "_आगे बढ़ें"
 
 #: rayforge/ui_gtk/shared/sanity_check_dialog.py
+#, python-brace-format
 msgid "{} error(s)"
 msgstr "{} त्रुटि(याँ)"
 
 #: rayforge/ui_gtk/shared/sanity_check_dialog.py
+#, python-brace-format
 msgid "{} warning(s)"
 msgstr "{} चेतावनी(याँ)"
 
@@ -8754,6 +8829,14 @@ msgstr "भेजने से पहले पाइपलाइन को प�
 #: rayforge/ui_gtk/mainwindow.py
 msgid "Resume machine"
 msgstr "मशीन जारी रखें"
+
+#: rayforge/ui_gtk/mainwindow.py
+msgid "Save HPGL File"
+msgstr "HPGL फ़ाइल सहेजें"
+
+#: rayforge/ui_gtk/mainwindow.py
+msgid "HPGL files"
+msgstr "HPGL फ़ाइलें"
 
 #: rayforge/ui_gtk/mainwindow.py
 msgid "Please select a single object to export."
@@ -10005,10 +10088,12 @@ msgid "Missing Features"
 msgstr "अनुपस्थित सुविधाएँ"
 
 #: rayforge/ui_gtk/doceditor/missing_features_dialog.py
+#, python-brace-format
 msgid "This document uses a feature that is not available: {}"
 msgstr "यह दस्तावेज़ एक ऐसी सुविधा उपयोग करता है जो उपलब्ध नहीं है: {}"
 
 #: rayforge/ui_gtk/doceditor/missing_features_dialog.py
+#, python-brace-format
 msgid "This document uses features that are not available: {}"
 msgstr "यह दस्तावेज़ ऐसी सुविधाएँ उपयोग करता है जो उपलब्ध नहीं हैं: {}"
 
@@ -10171,10 +10256,12 @@ msgid "Adjust Equidistant Tabs"
 msgstr "समदूरस्थ टैब समायोजित करें"
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/transformer_group.py
+#, python-brace-format
 msgid "Enable {}"
 msgstr "{} सक्षम करें"
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/transformer_group.py
+#, python-brace-format
 msgid "Toggle {}"
 msgstr "{} टॉगल करें"
 
@@ -10183,6 +10270,7 @@ msgid "This feature is not available."
 msgstr "यह सुविधा उपलब्ध नहीं है."
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/placeholder_group.py
+#, python-brace-format
 msgid ""
 "The required component '{}' could not be found. The document can still be "
 "saved."
@@ -10596,14 +10684,17 @@ msgid "Rayforge is running a machine job"
 msgstr "Rayforge एक मशीन जॉब चला रहा है"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{:.0f}s"
 msgstr "{:.0f}s"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{}m"
 msgstr "{}m"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{}h"
 msgstr "{}h"
 
@@ -10837,6 +10928,7 @@ msgid "(+{n} more)"
 msgstr "(+{n} और)"
 
 #: rayforge/pipeline/transformer/placeholder.py
+#, python-brace-format
 msgid "Missing: {}"
 msgstr "अनुपस्थित: {}"
 
@@ -11541,6 +11633,10 @@ msgid "Enable Stock"
 msgstr "स्टॉक सक्षम करें"
 
 #: rayforge/doceditor/tree/workflow_node.py
+msgid "Add Step…"
+msgstr "चरण जोड़ें…"
+
+#: rayforge/doceditor/tree/workflow_node.py
 msgid "Disable Workflow"
 msgstr "वर्कफ़्लो अक्षम करें"
 
@@ -11650,6 +11746,7 @@ msgid "Pen {number}"
 msgstr "पेन {number}"
 
 #: rayforge/image/png/importer.py
+#, python-brace-format
 msgid "Failed to scan PNG file: {}"
 msgstr "PNG फ़ाइल स्कैन करने में विफलता: {}"
 
@@ -11659,6 +11756,7 @@ msgid "Failed to process image data."
 msgstr "छवि डेटा प्रोसेस करने में विफलता."
 
 #: rayforge/image/png/importer.py rayforge/image/jpg/importer.py
+#, python-brace-format
 msgid "Image load failed: {}"
 msgstr "छवि लोड विफल: {}"
 
@@ -11704,22 +11802,27 @@ msgid "Could not read the {format} image: {error}"
 msgstr "{format} छवि पढ़ी नहीं जा सकी: {error}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "CorelDRAW file is corrupt or invalid: {}"
 msgstr "CorelDRAW फ़ाइल दूषित या अमान्य है: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "Unexpected error while reading CorelDRAW: {}"
 msgstr "CorelDRAW पढ़ते समय अप्रत्याशित त्रुटि: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "CorelDRAW import: {}"
 msgstr "CorelDRAW आयात: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "The document has {} pages; only the first page is imported."
 msgstr "दस्तावेज़ में {} पृष्ठ हैं; केवल पहला पृष्ठ आयात किया जाता है."
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "{} contains no vector geometry."
 msgstr "{} में कोई वेक्टर ज्यामिति नहीं है."
 
@@ -11738,10 +11841,12 @@ msgid "PDF file contains no pages."
 msgstr "PDF फ़ाइल में कोई पृष्ठ नहीं है."
 
 #: rayforge/image/pdf/pdf_trace.py rayforge/image/pdf/pdf_vector.py
+#, python-brace-format
 msgid "Could not read PDF: {}"
 msgstr "PDF नहीं पढ़ा जा सका: {}"
 
 #: rayforge/image/pdf/pdf_trace.py
+#, python-brace-format
 msgid "Unexpected error while scanning PDF: {}"
 msgstr "PDF स्कैन करते समय अप्रत्याशित त्रुटि: {}"
 
@@ -11750,6 +11855,7 @@ msgid "Failed to process PDF image data."
 msgstr "PDF छवि डेटा प्रोसेस करने में विफलता."
 
 #: rayforge/image/pdf/pdf_trace.py
+#, python-brace-format
 msgid "Failed to read PDF page dimensions: {}"
 msgstr "PDF पृष्ठ विमाएँ पढ़ने में विफलता: {}"
 
@@ -11835,22 +11941,27 @@ msgid "Page"
 msgstr "पेज"
 
 #: rayforge/image/pdf/pdf_vector.py
+#, python-brace-format
 msgid "Failed to parse PDF: {}"
 msgstr "PDF पार्स करने में विफलता: {}"
 
 #: rayforge/image/lightburn/importer.py
+#, python-brace-format
 msgid "LightBurn file is invalid XML: {}"
 msgstr "LightBurn फ़ाइल अमान्य XML है: {}"
 
 #: rayforge/image/lightburn/importer.py
+#, python-brace-format
 msgid "LightBurn file is corrupt or invalid: {}"
 msgstr "LightBurn फ़ाइल दूषित या अमान्य है: {}"
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Could not parse BMP header in {}"
 msgstr "{} में BMP हेडर पार्स नहीं हो सका"
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Failed to scan BMP file: {}"
 msgstr "BMP फ़ाइल स्कैन करने में विफलता: {}"
 
@@ -11859,6 +11970,7 @@ msgid "Invalid or unsupported BMP data."
 msgstr "अमान्य या असमर्थित BMP डेटा."
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Image processing failed: {}"
 msgstr "छवि प्रोसेसिंग विफल: {}"
 
@@ -11871,38 +11983,47 @@ msgid "File contains no vector commands."
 msgstr "फ़ाइल में कोई वेक्टर कमांड नहीं है."
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Ruida file is invalid: {}"
 msgstr "Ruida फ़ाइल अमान्य है: {}"
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Unexpected error while scanning Ruida file: {}"
 msgstr "Ruida फ़ाइल स्कैन करते समय अप्रत्याशित त्रुटि: {}"
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Failed to parse Ruida commands: {}"
 msgstr "Ruida कमांड पार्स करने में विफलता: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "DXF file is corrupt or invalid: {}"
 msgstr "DXF फ़ाइल दूषित या अमान्य है: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "Unexpected error while reading DXF: {}"
 msgstr "DXF पढ़ते समय अप्रत्याशित त्रुटि: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "DXF import: {}"
 msgstr "DXF आयात: {}"
 
 #: rayforge/image/procedural/importer.py
+#, python-brace-format
 msgid "Failed to calculate parameters: {}"
 msgstr "पैरामीटर की गणना में विफलता: {}"
 
 #: rayforge/image/procedural/importer.py
+#, python-brace-format
 msgid "Failed to execute generator: {}"
 msgstr "जनरेटर निष्पादित करने में विफलता: {}"
 
 #: rayforge/image/jpg/importer.py
+#, python-brace-format
 msgid "Failed to scan JPEG file: {}"
 msgstr "JPEG फ़ाइल स्कैन करने में विफलता: {}"
 

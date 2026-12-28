@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:27+0100\n"
+"POT-Creation-Date: 2026-12-28 18:28+0100\n"
 "PO-Revision-Date: 2025-07-24 22:09+0200\n"
 "Last-Translator: Samuel Abels <knipkap@gmail.com>\n"
 "Language-Team: Portuguese <LL@li.org>\n"
@@ -66,6 +66,7 @@ msgid "Update"
 msgstr "Atualizar"
 
 #: rayforge/core/doc.py
+#, python-brace-format
 msgid "Setup {}"
 msgstr "Configuração {}"
 
@@ -722,6 +723,47 @@ msgstr "Máquina remota"
 #: rayforge/machine/driver/smoothie/smoothie_util.py
 msgid "Auto-configured via probe wizard"
 msgstr "Autoconfigurado via assistente de detecção"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL plotter/cutter"
+msgstr "Plotter/cortadora HPGL"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Export HPGL files for external plotters and cutters"
+msgstr "Exportar arquivos HPGL para plotters e cortadores externos"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid ""
+"Tool force values and the VS speed calibration. Cut speed from each step is "
+"mapped from 1..maximum cut speed to 1..Maximum VS."
+msgstr ""
+"Valores de força das ferramentas e calibração de velocidade VS. A velocidade "
+"de corte de cada passo é mapeada de 1..velocidade máxima de corte para 1..VS "
+"máximo."
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Tool 0 Force"
+msgstr "Força da ferramenta 0"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL FS force value for tool 0"
+msgstr "Valor de força HPGL FS para a ferramenta 0"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Tool 1 Force"
+msgstr "Força da ferramenta 1"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL FS force value for tool 1"
+msgstr "Valor de força HPGL FS para a ferramenta 1"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "Maximum VS"
+msgstr "VS máximo"
+
+#: rayforge/machine/driver/hpgl/hpgl_driver.py
+msgid "HPGL VS value reached at the machine's maximum cut speed"
+msgstr "Valor VS HPGL atingido na velocidade máxima de corte da máquina"
 
 #: rayforge/machine/driver/epilog/epilog_driver.py
 msgid "Use the Epilog control panel for this operation"
@@ -1653,6 +1695,7 @@ msgid "Standard, ESP3D, Longer, or FluidNC variant"
 msgstr "Variante Standard, ESP3D, Longer ou FluidNC"
 
 #: rayforge/machine/driver/grbl/grbl_network.py
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Standard"
 msgstr "Standard"
 
@@ -3705,6 +3748,7 @@ msgid "Move Head Here"
 msgstr "Mover o cabeçote para cá"
 
 #: rayforge/ui_gtk/canvas2d/drag_drop_cmd.py rayforge/doceditor/edit_cmd.py
+#, python-brace-format
 msgid "Add {} Instance"
 msgstr "Adicionar instância {}"
 
@@ -4471,8 +4515,16 @@ msgid "Poor — reach all corners"
 msgstr "Insuficiente — alcance todos os cantos"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
+msgid "Calibrating…"
+msgstr "Calibrando…"
+
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Calibration Failed"
 msgstr "Calibração falhou"
+
+#: rayforge/ui_gtk/camera/wizard/capture_page.py
+msgid "Extended (wide-angle)"
+msgstr "Estendido (grande angular)"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
 msgid "Calibration Complete"
@@ -4483,10 +4535,12 @@ msgstr "Calibração concluída"
 msgid ""
 "RMS Error: {rms:.4f} pixels\n"
 "Quality: {quality}\n"
+"Lens model: {model}\n"
 "Frames used: {frames}"
 msgstr ""
 "Erro RMS: {rms:.4f} pixels\n"
 "Qualidade: {quality}\n"
+"Modelo da lente: {model}\n"
 "Imagens usadas: {frames}"
 
 #: rayforge/ui_gtk/camera/wizard/capture_page.py
@@ -4595,6 +4649,22 @@ msgstr "Radial 3 (k3)"
 #: rayforge/ui_gtk/camera/lens_calibration_widget.py
 msgid "Third order radial distortion"
 msgstr "Distorção radial de terceira ordem"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 4 (k4)"
+msgstr "Radial 4 (k4)"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Extended model, wide lenses"
+msgstr "Modelo estendido, lentes grande angular"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 5 (k5)"
+msgstr "Radial 5 (k5)"
+
+#: rayforge/ui_gtk/camera/lens_calibration_widget.py
+msgid "Radial 6 (k6)"
+msgstr "Radial 6 (k6)"
 
 #: rayforge/ui_gtk/camera/lens_calibration_widget.py
 #: rayforge/ui_gtk/camera/camera_preferences_page.py
@@ -5341,6 +5411,7 @@ msgid "Unmatched opening brace '{' found."
 msgstr "Chave de abertura '{' encontrada."
 
 #: rayforge/ui_gtk/machine/dialect_editor.py
+#, python-brace-format
 msgid "Empty braces '{}' are not allowed."
 msgstr "Chaves vazias '{}' não são permitidas."
 
@@ -6328,10 +6399,12 @@ msgstr ""
 "{z_min:.2f} mm. Diminua a Z segura ou reduza o curso máximo."
 
 #: rayforge/ui_gtk/machine/bed_mesh_page.py
+#, python-brace-format
 msgid "{} points · {}"
 msgstr "{} pontos · {}"
 
 #: rayforge/ui_gtk/machine/bed_mesh_page.py
+#, python-brace-format
 msgid "{}×{} grid, {} mm spacing"
 msgstr "grade {}×{}, espaçamento {} mm"
 
@@ -6880,6 +6953,7 @@ msgid "None (G-code export only)"
 msgstr "Nenhum (apenas exportação de G-code)"
 
 #: rayforge/ui_gtk/machine/wizard_pages/review_page.py
+#, python-brace-format
 msgid "Unknown driver: {}"
 msgstr "Controlador desconhecido: {}"
 
@@ -8517,10 +8591,12 @@ msgid "_Proceed"
 msgstr "_Continuar"
 
 #: rayforge/ui_gtk/shared/sanity_check_dialog.py
+#, python-brace-format
 msgid "{} error(s)"
 msgstr "{} erro(s)"
 
 #: rayforge/ui_gtk/shared/sanity_check_dialog.py
+#, python-brace-format
 msgid "{} warning(s)"
 msgstr "{} aviso(s)"
 
@@ -8949,6 +9025,14 @@ msgstr ""
 #: rayforge/ui_gtk/mainwindow.py
 msgid "Resume machine"
 msgstr "Retomar máquina"
+
+#: rayforge/ui_gtk/mainwindow.py
+msgid "Save HPGL File"
+msgstr "Salvar Arquivo HPGL"
+
+#: rayforge/ui_gtk/mainwindow.py
+msgid "HPGL files"
+msgstr "Arquivos HPGL"
 
 #: rayforge/ui_gtk/mainwindow.py
 msgid "Please select a single object to export."
@@ -10224,10 +10308,12 @@ msgid "Missing Features"
 msgstr "Recursos Ausentes"
 
 #: rayforge/ui_gtk/doceditor/missing_features_dialog.py
+#, python-brace-format
 msgid "This document uses a feature that is not available: {}"
 msgstr "Este documento usa um recurso que não está disponível: {}"
 
 #: rayforge/ui_gtk/doceditor/missing_features_dialog.py
+#, python-brace-format
 msgid "This document uses features that are not available: {}"
 msgstr "Este documento usa recursos que não estão disponíveis: {}"
 
@@ -10390,10 +10476,12 @@ msgid "Adjust Equidistant Tabs"
 msgstr "Ajustar Abas Equidistantes"
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/transformer_group.py
+#, python-brace-format
 msgid "Enable {}"
 msgstr "Ativar {}"
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/transformer_group.py
+#, python-brace-format
 msgid "Toggle {}"
 msgstr "Alternar {}"
 
@@ -10402,6 +10490,7 @@ msgid "This feature is not available."
 msgstr "Este recurso não está disponível."
 
 #: rayforge/ui_gtk/doceditor/post_processor/groups/placeholder_group.py
+#, python-brace-format
 msgid ""
 "The required component '{}' could not be found. The document can still be "
 "saved."
@@ -10818,14 +10907,17 @@ msgid "Rayforge is running a machine job"
 msgstr "O Rayforge está executando um trabalho de máquina"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{:.0f}s"
 msgstr "{:.0f}s"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{}m"
 msgstr "{}m"
 
 #: rayforge/shared/util/time_format.py
+#, python-brace-format
 msgid "{}h"
 msgstr "{}h"
 
@@ -11071,6 +11163,7 @@ msgid "(+{n} more)"
 msgstr "(+{n} mais)"
 
 #: rayforge/pipeline/transformer/placeholder.py
+#, python-brace-format
 msgid "Missing: {}"
 msgstr "Ausente: {}"
 
@@ -11781,6 +11874,10 @@ msgid "Enable Stock"
 msgstr "Habilitar material"
 
 #: rayforge/doceditor/tree/workflow_node.py
+msgid "Add Step…"
+msgstr "Adicionar passo…"
+
+#: rayforge/doceditor/tree/workflow_node.py
 msgid "Disable Workflow"
 msgstr "Desativar fluxo de trabalho"
 
@@ -11890,6 +11987,7 @@ msgid "Pen {number}"
 msgstr "Caneta {number}"
 
 #: rayforge/image/png/importer.py
+#, python-brace-format
 msgid "Failed to scan PNG file: {}"
 msgstr "Falha ao escanear o arquivo PNG: {}"
 
@@ -11899,6 +11997,7 @@ msgid "Failed to process image data."
 msgstr "Falha ao processar dados de imagem."
 
 #: rayforge/image/png/importer.py rayforge/image/jpg/importer.py
+#, python-brace-format
 msgid "Image load failed: {}"
 msgstr "Falha ao carregar a imagem: {}"
 
@@ -11944,22 +12043,27 @@ msgid "Could not read the {format} image: {error}"
 msgstr "Não foi possível ler a imagem {format}: {error}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "CorelDRAW file is corrupt or invalid: {}"
 msgstr "O ficheiro CorelDRAW está corrompido ou é inválido: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "Unexpected error while reading CorelDRAW: {}"
 msgstr "Erro inesperado ao ler o CorelDRAW: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "CorelDRAW import: {}"
 msgstr "Importação de CorelDRAW: {}"
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "The document has {} pages; only the first page is imported."
 msgstr "O documento tem {} páginas; apenas a primeira página é importada."
 
 #: rayforge/image/coreldraw/importer.py
+#, python-brace-format
 msgid "{} contains no vector geometry."
 msgstr "{} não contém geometria vetorial."
 
@@ -11979,10 +12083,12 @@ msgid "PDF file contains no pages."
 msgstr "O ficheiro PDF não contém páginas."
 
 #: rayforge/image/pdf/pdf_trace.py rayforge/image/pdf/pdf_vector.py
+#, python-brace-format
 msgid "Could not read PDF: {}"
 msgstr "Não foi possível ler o PDF: {}"
 
 #: rayforge/image/pdf/pdf_trace.py
+#, python-brace-format
 msgid "Unexpected error while scanning PDF: {}"
 msgstr "Erro inesperado ao escanear o PDF: {}"
 
@@ -11991,6 +12097,7 @@ msgid "Failed to process PDF image data."
 msgstr "Falha ao processar dados de imagem PDF."
 
 #: rayforge/image/pdf/pdf_trace.py
+#, python-brace-format
 msgid "Failed to read PDF page dimensions: {}"
 msgstr "Falha ao ler as dimensões das páginas do PDF: {}"
 
@@ -12079,22 +12186,27 @@ msgid "Page"
 msgstr "Página"
 
 #: rayforge/image/pdf/pdf_vector.py
+#, python-brace-format
 msgid "Failed to parse PDF: {}"
 msgstr "Falha ao analisar o PDF: {}"
 
 #: rayforge/image/lightburn/importer.py
+#, python-brace-format
 msgid "LightBurn file is invalid XML: {}"
 msgstr "O arquivo LightBurn é XML inválido: {}"
 
 #: rayforge/image/lightburn/importer.py
+#, python-brace-format
 msgid "LightBurn file is corrupt or invalid: {}"
 msgstr "O arquivo LightBurn está corrompido ou é inválido: {}"
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Could not parse BMP header in {}"
 msgstr "Não foi possível analisar o cabeçalho BMP em {}"
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Failed to scan BMP file: {}"
 msgstr "Falha ao escanear o arquivo BMP: {}"
 
@@ -12103,6 +12215,7 @@ msgid "Invalid or unsupported BMP data."
 msgstr "Dados BMP inválidos ou não suportados."
 
 #: rayforge/image/bmp/importer.py
+#, python-brace-format
 msgid "Image processing failed: {}"
 msgstr "Falha no processamento da imagem: {}"
 
@@ -12115,38 +12228,47 @@ msgid "File contains no vector commands."
 msgstr "O ficheiro não contém comandos vetoriais."
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Ruida file is invalid: {}"
 msgstr "O arquivo Ruida é inválido: {}"
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Unexpected error while scanning Ruida file: {}"
 msgstr "Erro inesperado ao escanear o arquivo Ruida: {}"
 
 #: rayforge/image/ruida/importer.py
+#, python-brace-format
 msgid "Failed to parse Ruida commands: {}"
 msgstr "Falha ao analisar os comandos Ruida: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "DXF file is corrupt or invalid: {}"
 msgstr "O arquivo DXF está corrompido ou é inválido: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "Unexpected error while reading DXF: {}"
 msgstr "Erro inesperado ao ler o DXF: {}"
 
 #: rayforge/image/dxf/importer.py
+#, python-brace-format
 msgid "DXF import: {}"
 msgstr "Importação de DXF: {}"
 
 #: rayforge/image/procedural/importer.py
+#, python-brace-format
 msgid "Failed to calculate parameters: {}"
 msgstr "Falha ao calcular os parâmetros: {}"
 
 #: rayforge/image/procedural/importer.py
+#, python-brace-format
 msgid "Failed to execute generator: {}"
 msgstr "Falha ao executar o gerador: {}"
 
 #: rayforge/image/jpg/importer.py
+#, python-brace-format
 msgid "Failed to scan JPEG file: {}"
 msgstr "Falha ao escanear o arquivo JPEG: {}"
 

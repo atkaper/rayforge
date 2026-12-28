@@ -5,18 +5,61 @@ All notable changes to Rayforge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.15.0
 
 ### Added
 
-- HPGL: export vector jobs as `.hpgl`, `.plt` or `.hgl` through the new **HPGL plotter/cutter**
-  driver, with per-tool force settings and a `Maximum VS` calibration that maps each step's Cut
-  Speed to HPGL `VS` (#1038, raygeo 2.10.0)
+- HPGL: export vector jobs as `.hpgl`, `.plt` or `.hgl` through the
+  new **HPGL plotter/cutter** driver, with per-tool force settings
+  and a `Maximum VS` calibration that maps each step's Cut Speed to
+  HPGL `VS`. Only vector jobs are supported; raster operations are
+  rejected (#1038, raygeo 2.10.0)
+- Camera: automatic lens calibration fits an extended rational lens
+  model for wide-angle cameras. Once at least 8 frames are captured,
+  both models are evaluated on frames left out of the fit and the
+  extended one is used only if it holds up; the result dialog names
+  the chosen model, and manual calibration gains k4–k6 fields
+- Workflows: right-click a workflow in the sidebar to add a step.
+  The Operations **+** button asks whether the new workflow is
+  **Step by Step** or **Part by Part** before adding it and opening
+  its settings
 
 ### Changed
 
-- Dependencies: raygeo 2.10.0 replaces 2.9.8, adding the HPGL encoder and fixing OctoPrint WCS
-  dialect handling and Epilog monochrome raster output
+- Camera: the workspace renders directly from the uncorrected camera
+  frame at full resolution, keeping a sharper image without a second
+  interpolation; zoom changes no longer stall the canvas, and
+  stored calibrations and alignments keep working
+- Depth map: Enhance Relief defaults to off, and the Invert subtitle
+  now says it reverses light and dark values in the generated depth
+  map
+- Dependencies: raygeo 2.10.0 replaces 2.9.8. It adds the HPGL
+  encoder and brings the OctoPrint WCS and Epilog monochrome raster
+  fixes below
+
+### Fixed
+
+- OctoPrint: WCS offset commands are formatted through the machine's
+  G-code dialect instead of one fixed layout, so setting a WCS offset
+  works with dialects that format numbers differently
+  (raygeo 2.10.0)
+- Epilog: monochrome raster rows use signed lengths and PackBits
+  compression, keep X at the left edge and reverse packed bytes on
+  return passes, fixing monochrome raster output (raygeo 2.10.0)
+- Camera: dot sheet detection finds calibration sheets among holes,
+  screws, shadows and uneven light, and older alignments keep their
+  vertical position
+- UI: the saved sidebar width is applied before the startup project
+  loads, and sidebar row context menus stay usable through activation
+- MCP: the canvas preview renders offscreen instead of waiting for a
+  redraw, so it works while the window is hidden
+
+### Documentation
+
+- The exporting docs describe the HPGL driver and Cut Speed to VS
+  mapping, the camera docs describe the extended lens model and
+  k4–k6 fields, and the main-window and multi-layer docs describe
+  adding workflows and steps from the sidebar
 
 ## 1.15.0-beta7
 
