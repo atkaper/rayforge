@@ -24,6 +24,7 @@ from rayforge.pipeline import intent_controller as intent_controller_module
 from rayforge.pipeline.intent.keys import (
     job_encode_key,
     job_key,
+    job_machinexform_key,
     step_key,
     stock_key,
     workpiece_key,
@@ -668,6 +669,61 @@ def test_reattach_job_encode_delivers_its_own_aggregate(
     assert isinstance(received[0]["aggregate_output"], _AggOutput)
     # Popped on delivery, so a later generation cannot reuse it.
     assert gen not in ctrl._job_aggregates
+    ctrl.shutdown()
+
+
+def test_reattach_job_encode_delivers_machine_ops(
+    monkeypatch, isolated_machine
+):
+    """The encode completion carries the machine-transform Ops.
+
+    Those ops have the command indices the encoded op map refers to, so
+    the job artifact can monitor and time the job against them.
+    """
+    idle_calls: list = []
+    ctrl, _wp, _step = _make_controller_for_completed_test(
+        monkeypatch,
+        idle_calls=idle_calls,
+        machine=isolated_machine,
+    )
+    assert ctrl._doc is not None
+    ctrl._key_to_item[job_key()] = ctrl._doc
+    ctrl._key_to_item[job_encode_key()] = ctrl._doc
+
+    class _AggOutput:
+        time_estimate = 1.0
+
+    class _MachineOutput:
+        ops = "machine-ops"
+
+    gen = ctrl.generation_id
+    ctrl._on_completed(
+        _StubNode(key=job_key(), generation_id=gen, output=_AggOutput())
+    )
+    ctrl._on_completed(
+        _StubNode(
+            key=job_machinexform_key(),
+            generation_id=gen,
+            output=_MachineOutput(),
+        )
+    )
+
+    received = []
+
+    def _on_finished(sender, **kw):
+        received.append(kw)
+
+    ctrl.job_generation_finished.connect(_on_finished)
+    ctrl._on_completed(
+        _StubNode(key=job_encode_key(), generation_id=gen, output="encoded")
+    )
+    for fn, args in idle_calls:
+        fn(*args)
+
+    assert len(received) == 1
+    assert received[0]["machine_ops"] == "machine-ops"
+    # Popped on delivery, so a later generation cannot reuse it.
+    assert gen not in ctrl._job_machine_ops
     ctrl.shutdown()
 
 

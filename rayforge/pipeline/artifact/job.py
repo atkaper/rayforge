@@ -41,13 +41,21 @@ class JobArtifact(BaseArtifact):
 
     Coordinate conventions:
         ops: Raw assembled operations in world-space coordinates. No
-            rotary mapping applied. Used as input to Machine.encode_ops()
-            which handles the full transform pipeline (rotary mapping +
-            world→machine + WCS + Z-flip) internally.
-        mapped_ops: Same operations with rotary axis mapping applied
-            (Y→degrees for rotary layers). Suitable for 3D preview and
-            playback (scene compiler, OpPlayer). Not suitable for G-code
-            encoding (lacks machine-coordinate transforms).
+            rotary mapping applied. Used as input to the machine
+            transform stage, which handles the full transform pipeline
+            (linearization, rotary mapping, world→machine, WCS, Z-flip
+            and post processors) to produce the encoded ops.
+        machine_ops: The operations the encoder consumed, after the
+            machine transform stage. Their command indices match
+            ``encoded_output.op_map`` and the driver's per-command
+            progress callbacks, so execution monitoring and driver time
+            estimates must use them. Falls back to ``ops`` for
+            artifacts that do not carry machine-space ops.
+        mapped_ops: Same operations as ``ops`` with rotary axis mapping
+            applied (Y→degrees for rotary layers). Suitable for 3D
+            preview and playback (scene compiler, OpPlayer). Not
+            suitable for G-code encoding (lacks machine-coordinate
+            transforms).
     """
 
     def __init__(
@@ -57,6 +65,7 @@ class JobArtifact(BaseArtifact):
         generation_id: int,
         time_estimate: float | None = None,
         mapped_ops: Ops | None = None,
+        machine_ops: Ops | None = None,
         encoded_output: EncodedOutput | None = None,
     ):
         super().__init__()
@@ -65,6 +74,7 @@ class JobArtifact(BaseArtifact):
         self.generation_id = generation_id
         self.time_estimate = time_estimate
         self.mapped_ops: Ops | None = mapped_ops
+        self._machine_ops: Ops | None = machine_ops
 
         self._encoded_output: EncodedOutput | None = encoded_output
 
@@ -76,6 +86,16 @@ class JobArtifact(BaseArtifact):
         falling back to the raw assembled ``ops``.
         """
         return self.mapped_ops if self.mapped_ops is not None else self.ops
+
+    @property
+    def machine_ops(self) -> Ops:
+        """The ops whose command indices match the encoded op map.
+
+        Returns the machine-space ops the encoder consumed, falling
+        back to the world-space ops for artifacts that do not carry
+        them.
+        """
+        return self._machine_ops if self._machine_ops is not None else self.ops
 
     @property
     def machine_code(self) -> str | None:
@@ -121,6 +141,8 @@ class JobArtifact(BaseArtifact):
         }
         if self.mapped_ops is not None:
             result["mapped_ops"] = self.mapped_ops.to_dict()
+        if self._machine_ops is not None:
+            result["machine_ops"] = self._machine_ops.to_dict()
         return result
 
     @classmethod
@@ -135,6 +157,8 @@ class JobArtifact(BaseArtifact):
         }
         if "mapped_ops" in data:
             common_args["mapped_ops"] = Ops.from_dict(data["mapped_ops"])
+        if "machine_ops" in data:
+            common_args["machine_ops"] = Ops.from_dict(data["machine_ops"])
         return cls(**common_args)
 
     def build_handle(self, key: str) -> JobArtifactHandle:

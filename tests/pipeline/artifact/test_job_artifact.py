@@ -64,3 +64,48 @@ def test_preview_ops_falls_back_to_ops():
     )
 
     assert artifact.preview_ops is ops
+
+
+def test_machine_ops_returns_machine_ops_when_set():
+    """machine_ops returns the stored machine-space ops."""
+    ops = _ops_with_line()
+    machine_ops = _ops_with_line()
+    machine_ops.set_feed_rate(500)
+
+    artifact = JobArtifact(
+        ops=ops,
+        distance=0.0,
+        generation_id=1,
+        machine_ops=machine_ops,
+    )
+
+    assert artifact.machine_ops is machine_ops
+
+
+def test_machine_ops_falls_back_to_ops():
+    """machine_ops falls back to ops when none are stored."""
+    ops = _ops_with_line()
+
+    artifact = JobArtifact(
+        ops=ops,
+        distance=0.0,
+        generation_id=1,
+    )
+
+    assert artifact.machine_ops is ops
+
+
+def test_machine_ops_serialization_round_trip():
+    """Stored machine_ops survive JobArtifact serialization."""
+    machine_ops = _ops_with_line()
+    machine_ops.set_feed_rate(500)
+    artifact = JobArtifact(
+        ops=_ops_with_line(),
+        distance=0.0,
+        generation_id=1,
+        machine_ops=machine_ops,
+    )
+
+    reconstructed = JobArtifact.from_dict(artifact.to_dict())
+
+    assert reconstructed.machine_ops.len() == machine_ops.len()

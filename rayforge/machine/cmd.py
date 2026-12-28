@@ -449,7 +449,7 @@ class MachineCmd:
             raise TypeError("_run_send_action received a non-JobArtifact")
 
         await self._execute_monitored_job(
-            artifact.ops,
+            artifact.machine_ops,
             machine,
             on_progress=on_progress,
             encoded=artifact.encoded_output,

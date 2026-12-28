@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
 from collections.abc import Callable
 from gettext import gettext as _
 from typing import (
@@ -49,6 +50,7 @@ from raygeo.pipeline.request import NodeRequest
 from .intent.keys import (
     JOB_ENCODE_KEY,
     JOB_KEY,
+    JOB_MACHINEXFORM_KEY,
     key_kind,
     parse_command_key,
     parse_step_key,
@@ -184,6 +186,13 @@ class IntentController:
         # can be paired with the aggregate from the same run instead of
         # whatever the facade happens to hold.
         self._job_aggregates: dict[int, Any] = {}
+        # Machine-space Ops per generation, captured from the
+        # machine-transform node. These are the ops the encoder
+        # consumed, so their command indices match the encoded op map
+        # and the driver's progress callbacks. Delivered with the job
+        # artifact for monitoring and driver time estimates.
+        self._job_machine_ops: dict[int, Any] = {}
+        self._job_machine_ops_lock = threading.Lock()
 
         # Signals for notifying the UI of generation progress.
         self.workpiece_artifact_ready = Signal()
@@ -648,6 +657,21 @@ class IntentController:
             logger.error("Node %s failed: %s", node.key, node.error)
             return
         key = node.key
+        if key == JOB_MACHINEXFORM_KEY:
+            # Keep the machine-space ops for the encode completion.
+            # They are not mapped to a DocItem, but their command
+            # indices are the ones the encoded op map refers to.
+            output = node.output
+            if output is None:
+                return
+            ops = output.ops
+            with self._job_machine_ops_lock:
+                self._job_machine_ops[gen] = ops
+                # Older generations can no longer receive an encode
+                # result, so anything behind the newest is dead weight.
+                for stale_gen in [g for g in self._job_machine_ops if g < gen]:
+                    del self._job_machine_ops[stale_gen]
+            return
         item = self._key_to_item.get(key)
         if item is None:
             logger.debug(
@@ -805,10 +829,13 @@ class IntentController:
         # up a "last aggregate" that another generation may have
         # replaced in the meantime.
         aggregate_output = self._job_aggregates.pop(gen, None)
+        with self._job_machine_ops_lock:
+            machine_ops = self._job_machine_ops.pop(gen, None)
         self.job_generation_finished.send(
             self,
             handle=output,
             aggregate_output=aggregate_output,
+            machine_ops=machine_ops,
             task_status="completed",
             generation_id=gen,
         )
@@ -917,6 +944,8 @@ class IntentController:
         if self._rebuild_timer is not None:
             self._rebuild_timer.cancel()
             self._rebuild_timer = None
+        with self._job_machine_ops_lock:
+            self._job_machine_ops.clear()
         try:
             self.disconnect()
         except Exception:

@@ -488,6 +488,7 @@ class Pipeline:
         task_status,
         message=None,
         aggregate_output=None,
+        machine_ops=None,
         generation_id: int | None = None,
     ) -> None:
         if self._is_shutting_down:
@@ -557,6 +558,7 @@ class Pipeline:
             time_estimate=agg.time_estimate,
             encoded_output=encoded,
             mapped_ops=mapped_ops,
+            machine_ops=machine_ops,
         )
         if self._last_job_handle is not None:
             self._store.release(self._last_job_handle)
