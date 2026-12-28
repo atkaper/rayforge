@@ -19,6 +19,7 @@ export default function NavbarItemWrapper(props) {
     const shopItem =
       (siteNav.left || []).find((item) => item.shop) || {label: props.label};
     const label = localizedItemLabel(shopItem, i18n.currentLocale);
+    const feature = props.feature || shopItem.feature || 'shopMenu';
     let href = props.href || '/shop/';
     if (i18n.currentLocale && i18n.currentLocale !== i18n.defaultLocale) {
       const separator = href.includes('?') ? '&' : '?';
@@ -30,15 +31,29 @@ export default function NavbarItemWrapper(props) {
     }
     if (props.mobile) {
       return (
-        <li className="menu__list-item">
-          <a href={href} className="menu__link">
+        <li
+          className="menu__list-item"
+          data-rfh-shop="true"
+          data-rfh-feature={feature}
+        >
+          <a
+            href={href}
+            className="menu__link"
+            data-rfh-shop="true"
+            data-rfh-feature={feature}
+          >
             {label}
           </a>
         </li>
       );
     }
     return (
-      <a href={href} className="navbar__item navbar__link">
+      <a
+        href={href}
+        className="navbar__item navbar__link"
+        data-rfh-shop="true"
+        data-rfh-feature={feature}
+      >
         {label}
       </a>
     );
