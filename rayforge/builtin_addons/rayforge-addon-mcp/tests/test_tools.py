@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from mcp_server import tools
 from mcp_server.protocol import McpProtocol, ToolRegistry
 from mcp_server.tools import ToolContext
 
@@ -354,3 +356,13 @@ async def test_set_step_accepts_the_laser_head_uid(tool_context):
 
     step = tool_context._find_step(added["uid"])
     assert step.selected_head_uid == laser.uid
+
+
+@pytest.mark.asyncio
+async def test_preview_returns_the_canvas_png(tool_context, monkeypatch):
+    monkeypatch.setattr(tools, "snapshot_widget_png", lambda _surface: b"png")
+
+    preview = await tool_context.preview({})
+
+    assert base64.b64decode(preview["png_base64"]) == b"png"
+    assert preview["settled"] is True

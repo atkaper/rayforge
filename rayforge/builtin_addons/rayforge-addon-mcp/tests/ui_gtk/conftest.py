@@ -1,4 +1,4 @@
-"""UI fixtures for the MCP settings-page tests."""
+"""UI fixtures for the MCP addon tests."""
 
 import asyncio
 import logging

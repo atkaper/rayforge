@@ -67,7 +67,7 @@ RAYFORGE_MCP_PORT=9999 rayforge
 | `add_step`, `remove_step`      | Ajoute et supprime des opérations dans un workflow                                                                   |
 | `describe_step`, `set_step`    | Lit et modifie les réglages d'une étape : puissance, vitesse, cibles et passes                                       |
 | `list_recipes`, `apply_recipe` | Lit les recettes de matière enregistrées et en applique une à une étape                                              |
-| `preview`                      | Convertit le canevas visible en PNG                                                                                  |
+| `preview`                      | Convertit le canevas en PNG                                                                                          |
 | `save_project`                 | Enregistre le document comme projet `.ryp`                                                                           |
 | `undo`, `redo`                 | Parcourt l'historique du document                                                                                    |
 

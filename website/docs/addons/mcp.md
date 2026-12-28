@@ -65,7 +65,7 @@ RAYFORGE_MCP_PORT=9999 rayforge
 | `add_step`, `remove_step`      | Add and remove operations in a workflow                                                           |
 | `describe_step`, `set_step`    | Read and change step settings such as power, speed, targets and passes                            |
 | `list_recipes`, `apply_recipe` | Read the saved material recipes and apply one to a step                                           |
-| `preview`                      | Render the visible canvas to a PNG                                                                |
+| `preview`                      | Render the canvas to a PNG                                                                        |
 | `save_project`                 | Save the document as a `.ryp` project                                                             |
 | `undo`, `redo`                 | Step through the document history                                                                 |
 
