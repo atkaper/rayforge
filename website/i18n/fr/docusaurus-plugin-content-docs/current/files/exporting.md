@@ -132,12 +132,14 @@ machine **HPGL plotter/cutter**, puis utilisez **Fichier → Exporter du G-code.
 boîte de dialogue d'enregistrement utilise `.hpgl` par défaut et accepte aussi `.plt` et `.hgl`.
 
 Rayforge émet du HPGL vectoriel avec des déplacements absolus `PA`, un état de plume modal
-`PU`/`PD`, la sélection d'outil/plume et des commandes optionnelles de force/vitesse. La force et la
-vitesse sont configurables dans les paramètres du pilote HPGL (Force et Vitesse Outil 0/1). Les
-profils initiaux correspondent au convertisseur fourni pour cette fonctionnalité :
+`PU`/`PD`, la sélection d'outil/plume et des commandes optionnelles de force/vitesse. La force est
+configurée par outil dans les paramètres du pilote HPGL. La vitesse de coupe de chaque étape est
+convertie en HPGL `VS` à partir de la vitesse de coupe maximale de la machine et du réglage Maximum
+VS du pilote ; la vitesse de déplacement n'est pas contrôlable séparément. L'étalonnage par défaut
+(vitesse de coupe maximale 1000 mm/min, Maximum VS 10) produit `VS5` pour une étape à 500 mm/min.
 
-- Outil 0 : plume 1, `FS250`, `VS5`
-- Outil 1 : plume 2, `FS350`, `VS5`
+- Outil 0 : plume 1, `FS250`
+- Outil 1 : plume 2, `FS350`
 
 Seuls les travaux vectoriels sont pris en charge ; les opérations raster/scanline sont rejetées avec
 une erreur. Rayforge n'écrit pas directement dans `/dev/usb/lp0` ni dans d'autres nœuds de

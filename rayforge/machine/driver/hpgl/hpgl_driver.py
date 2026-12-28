@@ -8,7 +8,7 @@ their own flow-controlled workflow, for example
 """
 
 from gettext import gettext as _
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from raygeo.ops import convert as raygeo_convert
 from raygeo.ops.convert import Encoder
@@ -17,10 +17,9 @@ from ....core.varset import IntVar, VarSet
 from ..driver import DriverMaturity
 from ..dummy import NoDeviceDriver
 from .encoder import (
+    DEFAULT_MAX_VS,
     DEFAULT_TOOL0_FORCE,
-    DEFAULT_TOOL0_SPEED,
     DEFAULT_TOOL1_FORCE,
-    DEFAULT_TOOL1_SPEED,
     build_hpgl_spec,
 )
 
@@ -48,7 +47,9 @@ class HpglPlotterDriver(NoDeviceDriver):
         return VarSet(
             title=_("HPGL plotter/cutter"),
             description=_(
-                "Force and speed values used in HPGL FS and VS commands."
+                "Tool force values and the VS speed calibration. Cut speed "
+                "from each step is mapped from 1..maximum cut speed to "
+                "1..Maximum VS."
             ),
             vars=[
                 IntVar(
@@ -59,13 +60,6 @@ class HpglPlotterDriver(NoDeviceDriver):
                     min_val=0,
                 ),
                 IntVar(
-                    key="tool0_speed",
-                    label=_("Tool 0 Speed"),
-                    description=_("HPGL VS speed value for tool 0"),
-                    default=DEFAULT_TOOL0_SPEED,
-                    min_val=0,
-                ),
-                IntVar(
                     key="tool1_force",
                     label=_("Tool 1 Force"),
                     description=_("HPGL FS force value for tool 1"),
@@ -73,14 +67,21 @@ class HpglPlotterDriver(NoDeviceDriver):
                     min_val=0,
                 ),
                 IntVar(
-                    key="tool1_speed",
-                    label=_("Tool 1 Speed"),
-                    description=_("HPGL VS speed value for tool 1"),
-                    default=DEFAULT_TOOL1_SPEED,
-                    min_val=0,
+                    key="max_vs",
+                    label=_("Maximum VS"),
+                    description=_(
+                        "HPGL VS value reached at the machine's maximum "
+                        "cut speed"
+                    ),
+                    default=DEFAULT_MAX_VS,
+                    min_val=1,
                 ),
             ],
         )
+
+    @classmethod
+    def supports_travel_speed(cls, dialect: Any) -> bool:
+        return False
 
     @classmethod
     def create_native_encoder(

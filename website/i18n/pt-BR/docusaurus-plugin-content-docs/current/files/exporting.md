@@ -132,12 +132,14 @@ Para plotters de caneta e cortadores de arrasto que aceitam HPGL, selecione um d
 salvamento usa `.hpgl` por padrão e também aceita `.plt` e `.hgl`.
 
 O Rayforge emite HPGL vetorial com movimentos absolutos `PA`, estado de caneta modal `PU`/`PD`,
-seleção de ferramenta/caneta e comandos opcionais de força/velocidade. Força e velocidade são
-configuráveis nas configurações do driver HPGL (Força e Velocidade da Ferramenta 0/1). Os perfis
-iniciais correspondem ao conversor contribuído para este recurso:
+seleção de ferramenta/caneta e comandos opcionais de força/velocidade. A força é configurada por
+ferramenta nas configurações do driver HPGL. A velocidade de corte de cada etapa é mapeada para HPGL
+`VS` usando a velocidade máxima de corte da máquina e a configuração Maximum VS do driver; a
+velocidade de deslocamento não é controlada separadamente. A calibração padrão (velocidade máxima de
+corte 1000 mm/min, Maximum VS 10) emite `VS5` para uma etapa de 500 mm/min.
 
-- Ferramenta 0: caneta 1, `FS250`, `VS5`
-- Ferramenta 1: caneta 2, `FS350`, `VS5`
+- Ferramenta 0: caneta 1, `FS250`
+- Ferramenta 1: caneta 2, `FS350`
 
 Apenas trabalhos vetoriais são suportados; operações de raster/scanline são rejeitadas com erro. O
 Rayforge não grava diretamente em `/dev/usb/lp0` ou outros nós de dispositivo e não implementa

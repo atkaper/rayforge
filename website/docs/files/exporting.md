@@ -138,12 +138,13 @@ driver, then use **File → Export G-code...** (Ctrl+E). The save dialog default
 accepts `.plt` and `.hgl`.
 
 Rayforge emits vector HPGL using absolute `PA` moves with modal `PU`/`PD` pen state, tool/pen
-selection, and optional force/velocity commands. Force and speed are configurable in the HPGL driver
-settings (Tool 0/1 Force and Speed). The initial profiles match the converter contributed for this
-feature:
+selection, and optional force/velocity commands. Force is configured per tool in the HPGL driver
+settings. Each step's Cut Speed is mapped to HPGL `VS` using the machine's maximum cut speed and the
+driver's Maximum VS setting; travel speed is not separately controllable. The default calibration
+(1000 mm/min maximum cut speed, Maximum VS 10) emits `VS5` for a 500 mm/min step.
 
-- Tool 0: pen 1, `FS250`, `VS5`
-- Tool 1: pen 2, `FS350`, `VS5`
+- Tool 0: pen 1, `FS250`
+- Tool 1: pen 2, `FS350`
 
 Only vector jobs are supported; raster/scanline operations are rejected with an error. Rayforge does
 not write directly to `/dev/usb/lp0` or other device nodes and does not implement throttling. Spool

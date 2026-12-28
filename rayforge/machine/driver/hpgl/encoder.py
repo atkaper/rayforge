@@ -19,25 +19,23 @@ if TYPE_CHECKING:
 
 DEFAULT_UNITS_PER_MM = 40.0
 DEFAULT_ORIGIN_MM = 0.0
+DEFAULT_MAX_VS = 10
+DEFAULT_SPEED_REFERENCE_MM_MIN = 1000.0
 DEFAULT_TOOL0_FORCE = 250
-DEFAULT_TOOL0_SPEED = 5
 DEFAULT_TOOL1_FORCE = 350
-DEFAULT_TOOL1_SPEED = 5
 
-#: Default Vevor-style pen/force/speed profiles. These match the
-#: converter contributed for rayforge-org/rayforge#1038.
+#: Default Vevor-style pen/force profiles. These match the converter
+#: contributed for rayforge-org/rayforge#1038.
 DEFAULT_TOOL_PROFILES = [
     {
         "tool_number": 0,
         "pen": 1,
         "force": DEFAULT_TOOL0_FORCE,
-        "speed": DEFAULT_TOOL0_SPEED,
     },
     {
         "tool_number": 1,
         "pen": 2,
         "force": DEFAULT_TOOL1_FORCE,
-        "speed": DEFAULT_TOOL1_SPEED,
     },
 ]
 
@@ -60,9 +58,6 @@ def _build_tool_profiles(driver_args: dict) -> list[dict]:
                 "force": _int_setting(
                     driver_args, f"tool{tool}_force", default["force"]
                 ),
-                "speed": _int_setting(
-                    driver_args, f"tool{tool}_speed", default["speed"]
-                ),
             }
         )
     return profiles
@@ -72,6 +67,9 @@ def build_hpgl_context(machine: "Machine", doc: "Doc", ops=None) -> dict:
     """Build the job context dict for ``raygeo.ops.convert.HpglSpec``."""
     driver_args = machine.driver_args
     default_head = machine.get_default_head()
+    max_cut_speed = float(machine.max_cut_speed)
+    if max_cut_speed <= 0.0:
+        max_cut_speed = DEFAULT_SPEED_REFERENCE_MM_MIN
 
     return {
         "units_per_mm": float(
@@ -83,6 +81,8 @@ def build_hpgl_context(machine: "Machine", doc: "Doc", ops=None) -> dict:
         "origin_y_mm": float(
             driver_args.get("origin_y_mm") or DEFAULT_ORIGIN_MM
         ),
+        "max_vs": _int_setting(driver_args, "max_vs", DEFAULT_MAX_VS),
+        "speed_reference_mm_min": max_cut_speed,
         "default_head_uid": default_head.uid if default_head else "",
         "heads": [
             {"uid": head.uid, "tool_number": head.tool_number}

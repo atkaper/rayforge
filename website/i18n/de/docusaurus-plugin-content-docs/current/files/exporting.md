@@ -133,13 +133,14 @@ Für Stiftplotter und Schneideplotter, die HPGL unterstützen, wähle einen
 `.hgl`.
 
 Rayforge gibt Vektor-HPGL mit absoluten `PA`-Bewegungen, modalem `PU`/`PD`-Stiftstatus,
-Werkzeug-/Stiftauswahl und optionalen Kraft-/Geschwindigkeitsbefehlen aus. Kraft und Geschwindigkeit
-können in den HPGL-Treibereinstellungen konfiguriert werden (Werkzeug 0/1 Kraft und
-Geschwindigkeit). Die anfänglichen Profile entsprechen dem für diese Funktion bereitgestellten
-Konverter:
+Werkzeug-/Stiftauswahl und optionalen Kraft-/Geschwindigkeitsbefehlen aus. Kraft wird pro Werkzeug
+in den HPGL-Treibereinstellungen konfiguriert. Die Schnittgeschwindigkeit jedes Schritts wird über
+die maximale Schnittgeschwindigkeit der Maschine und die Treibereinstellung Maximum VS auf HPGL `VS`
+abgebildet; die Fahrgeschwindigkeit ist nicht separat steuerbar. Die Standardkalibrierung (maximale
+Schnittgeschwindigkeit 1000 mm/min, Maximum VS 10) gibt bei 500 mm/min `VS5` aus.
 
-- Werkzeug 0: Stift 1, `FS250`, `VS5`
-- Werkzeug 1: Stift 2, `FS350`, `VS5`
+- Werkzeug 0: Stift 1, `FS250`
+- Werkzeug 1: Stift 2, `FS350`
 
 Nur Vektoraufträge werden unterstützt; Raster-/Scanline-Operationen werden mit einem Fehler
 abgelehnt. Rayforge schreibt nicht direkt auf `/dev/usb/lp0` oder andere Geräteknoten und

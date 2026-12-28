@@ -48,45 +48,48 @@ class TestHpglEncoderRouting:
         context = build_hpgl_context(machine, Doc())
 
         assert context["units_per_mm"] == 40.0
+        assert context["max_vs"] == 10
+        assert context["speed_reference_mm_min"] == 1000.0
         assert context["default_head_uid"] == machine.get_default_head().uid
         assert context["heads"][0]["tool_number"] == 0
         assert context["tool_profiles"][0] == {
             "tool_number": 0,
             "pen": 1,
             "force": 250,
-            "speed": 5,
         }
         assert isinstance(build_hpgl_spec(machine, Doc(), Ops()), spec_cls)
         assert find_driver_cls("HpglPlotterDriver") is HpglPlotterDriver
         assert HpglPlotterDriver.uses_gcode is False
 
-    def test_setup_vars_expose_force_and_speed(self):
+    def test_setup_vars_expose_force_and_speed_calibration(self):
         keys = set(HpglPlotterDriver.get_setup_vars().keys())
-        assert {
-            "tool0_force",
-            "tool0_speed",
-            "tool1_force",
-            "tool1_speed",
-        } <= keys
+        assert {"tool0_force", "tool1_force", "max_vs"} <= keys
+        assert "tool0_speed" not in keys
+        assert "tool1_speed" not in keys
+        assert HpglPlotterDriver.supports_travel_speed(None) is False
 
     @pytest.mark.asyncio
-    async def test_force_and_speed_override_defaults(self, machine, task_mgr):
+    async def test_force_override_and_speed_calibration(
+        self, machine, task_mgr
+    ):
         await self._setup_machine(machine, task_mgr)
+        machine.set_max_cut_speed(2000)
         machine.driver_args.update(
             {
                 "tool0_force": 300,
-                "tool0_speed": 7,
                 "tool1_force": 400,
-                "tool1_speed": 9,
+                "max_vs": 20,
             }
         )
 
         context = build_hpgl_context(machine, Doc())
 
         assert context["tool_profiles"] == [
-            {"tool_number": 0, "pen": 1, "force": 300, "speed": 7},
-            {"tool_number": 1, "pen": 2, "force": 400, "speed": 9},
+            {"tool_number": 0, "pen": 1, "force": 300},
+            {"tool_number": 1, "pen": 2, "force": 400},
         ]
+        assert context["max_vs"] == 20
+        assert context["speed_reference_mm_min"] == 2000.0
 
     @pytest.mark.asyncio
     async def test_driver_selects_hpgl_spec_and_encodes(
@@ -104,6 +107,7 @@ class TestHpglEncoderRouting:
         assert context["default_head_uid"] == machine.get_default_head().uid
 
         ops = Ops()
+        ops.set_feed_rate(500.0)
         ops.move_to(0.0, 0.0, 0.0)
         ops.line_to(10.0, 0.0, 0.0)
         out = ops.encode(encoder)
@@ -111,5 +115,6 @@ class TestHpglEncoderRouting:
         assert out.text is not None
         assert "IN;" in out.text
         assert "SP1;" in out.text
+        assert "VS5;" in out.text
         assert "PA400,0;" in out.text
         assert "PD;" in out.text
