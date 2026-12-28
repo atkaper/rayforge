@@ -11,6 +11,11 @@ const navbarItem = (item, position) => {
     entry.className = item.className;
   }
 
+  // Marks the shop app link for the plain-anchor navbar item renderer.
+  if (item.shop) {
+    entry.shop = true;
+  }
+
   if (item.external || item.absolute) {
     entry.href = item.href;
 

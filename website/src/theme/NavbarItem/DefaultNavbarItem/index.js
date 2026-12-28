@@ -7,6 +7,26 @@ export default function NavbarItemWrapper(props) {
   if (props.type === 'localeDropdown' || props.type === 'search') {
     return <DefaultNavbarItem {...props} />;
   }
+  // The shop is a separate app on the same origin. A plain anchor makes the
+  // browser navigate to it; a Docusaurus Link would be handled by the
+  // client-side router and show the website's 404 page instead.
+  if (props.shop) {
+    const href = props.href || '/shop/';
+    if (props.mobile) {
+      return (
+        <li className="menu__list-item">
+          <a href={href} className="menu__link">
+            {props.label}
+          </a>
+        </li>
+      );
+    }
+    return (
+      <a href={href} className="navbar__item navbar__link">
+        {props.label}
+      </a>
+    );
+  }
   if (props.label === 'Patreon') {
     if (props.mobile) {
       return (
