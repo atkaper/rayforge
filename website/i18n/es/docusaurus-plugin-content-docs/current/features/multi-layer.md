@@ -75,10 +75,12 @@ Un flujo de trabajo es una lista ordenada de pasos que se ejecuta de arriba abaj
   flujo de trabajo en coordenadas de máquina.
 
 La sección **Operaciones** lista los flujos de trabajo en el orden global de ejecución. Arrastra un
-flujo de trabajo para moverlo en ese orden, y usa el menú contextual para renombrarlo, abrir sus
-ajustes, activarlo o desactivarlo, o eliminarlo. El botón **+** de la cabecera de la sección añade
-un flujo de trabajo con el siguiente color de la paleta; la muestra de color de al lado te permite
-elegir primero un color personalizado.
+flujo de trabajo para moverlo en ese orden. Haz clic derecho en un flujo de trabajo para añadir un
+paso, abrir sus ajustes, renombrarlo, activarlo o desactivarlo, o eliminarlo. El botón **+** de la
+cabecera de la sección pregunta por el tipo de flujo de trabajo, **Paso a paso** o **Pieza a
+pieza**, antes de añadirlo con el siguiente color de la paleta y abrir sus ajustes. Las muestras de
+color bajo la lista siguen añadiendo el tipo predeterminado en un color elegido, y el botón de color
+personalizado te permite elegir primero otro color.
 
 ### Tipos de flujo de trabajo
 

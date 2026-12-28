@@ -872,7 +872,10 @@ class NodeRow(Gtk.ListBoxRow):
         plus.set_valign(Gtk.Align.CENTER)
         plus.set_size_request(28, 28)
         plus.set_tooltip_text(spec.add_tooltip)
-        plus.connect("clicked", lambda button: self._host.on_section_add(spec))
+        plus.connect(
+            "clicked",
+            lambda button: self._host.on_section_add(spec, button),
+        )
         actions.append(plus)
 
         chevron = Gtk.Button()

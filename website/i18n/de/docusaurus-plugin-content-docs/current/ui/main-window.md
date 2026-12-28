@@ -80,33 +80,37 @@ Die linke Seitenleiste zeigt einen Baum für das gesamte Dokument mit vier obers
 - **Operationen**: Alle Workflows in globaler Ausführungsreihenfolge, mit ihren Schritten und den
   Teilen, auf denen jeder Schritt arbeitet.
 
-Jede Bereichsüberschrift zeigt die Anzahl der enthaltenen Elemente und eine **+**-Schaltfläche, die
-die passende Art von Element direkt hinzufügt: Material, importierte Teile, ein Setup oder einen
-Workflow. Doppelklicke auf ein Materialstück, um seine Eigenschaften zu bearbeiten; das Hinzufügen
-eines Setups öffnet dessen Einstellungsdialog, und das Hinzufügen eines Workflows öffnet ebenfalls
-dessen Einstellungsdialog. Ein Setup, das von einem Workflow verwendet wird, kann nicht gelöscht
-werden; lösche zuerst den Workflow. Leere Bereiche zeigen statt untergeordneter Zeilen einen kurzen
-Hinweis. Klicke auf eine Bereichsüberschrift, um sie ein- oder auszuklappen. Workflows und ihre
-Schritte sind standardmäßig ausgeklappt, sodass die Teile, auf denen jeder Schritt arbeitet, sofort
-sichtbar sind; klicke auf die Überschrift eines Workflows oder Schritts, um ihn ein- oder
-auszuklappen. Ziehe ein Teil auf einen Workflow, um es allen Schritten dieses Workflows
-hinzuzufügen, oder auf einen Schritt, um es nur dort hinzuzufügen. Ziehst du ein Teil, das bereits
-zu einem Schritt gehört, auf einen anderen Schritt, wird es dorthin verschoben: auf ein Teil dieses
-Schritts übernimmt es dessen Position, auf die Schrittüberschrift wird es am Ende angehängt. Ziehe
-es auf ein anderes Teil derselben Liste, um die beiden umzusortieren, oder auf eine Gruppe, um es in
-diese Gruppe zu legen. Eine Linie zeigt an, wo das Teil landet; ihre Einrückung verrät, in welche
-Liste es kommt. Gruppen und Workflows lassen sich genauso ziehen, um sie umzusortieren. Klicke mit
-der rechten Maustaste auf ein Teil, um es aus seinem Schritt zu entfernen oder aus dem Dokument zu
-löschen. Klicke auf ein Teil, um es auszuwählen; mit <kbd>Umschalt</kbd>-Klick auf eine weitere
-Zeile erweiterst du die Auswahl auf die Zeilen dazwischen, und mit <kbd>Strg</kbd>-Klick fügst du
-eine Zeile hinzu oder entfernst sie. Mit <kbd>Strg</kbd>+<kbd>Umschalt</kbd>-Klick fügst du den
-Bereich zur aktuellen Auswahl hinzu. Die Auswahl wird auf der Canvas und im Eigenschaftenbereich
-gespiegelt, sodass mehrere Teile gemeinsam verschoben, ausgerichtet, verteilt oder gruppiert werden
-können. Drücke <kbd>Leertaste</kbd>, während die Seitenleiste den Fokus hat, um die ausgewählten
-Elemente ein- oder auszublenden. Das Ausblenden eines Teils oder einer Gruppe entfernt nur sein Bild
-von der Canvas; die Werkzeugbahnen der Schritte, die es als Ziel haben, bleiben sichtbar. Jeder
-Schritt speichert seine eigene Teileliste; ein Schritt ohne Teile läuft für keine Teile. Die Canvas
-zeigt alle Teile und Materialstücke des Dokuments.
+Jede Bereichsüberschrift zeigt die Anzahl der enthaltenen Elemente und eine **+**-Schaltfläche.
+Material, importierte Teile und Setups werden direkt hinzugefügt; die **+**-Schaltfläche im Bereich
+**Operationen** fragt zuerst, ob der Workflow **Schritt für Schritt** oder **Teil für Teil** sein
+soll. Doppelklicke auf ein Materialstück, um seine Eigenschaften zu bearbeiten; das Hinzufügen eines
+Setups öffnet dessen Einstellungsdialog, und das Hinzufügen eines Workflows öffnet dessen
+Einstellungsdialog nach der Wahl des Typs. Ein Setup, das von einem Workflow verwendet wird, kann
+nicht gelöscht werden; lösche zuerst den Workflow. Leere Bereiche zeigen statt untergeordneter
+Zeilen einen kurzen Hinweis. Klicke auf eine Bereichsüberschrift, um sie ein- oder auszuklappen.
+Workflows und ihre Schritte sind standardmäßig ausgeklappt, sodass die Teile, auf denen jeder
+Schritt arbeitet, sofort sichtbar sind; klicke auf die Überschrift eines Workflows oder Schritts, um
+ihn ein- oder auszuklappen. Ziehe ein Teil auf einen Workflow, um es allen Schritten dieses
+Workflows hinzuzufügen, oder auf einen Schritt, um es nur dort hinzuzufügen. Ziehst du ein Teil, das
+bereits zu einem Schritt gehört, auf einen anderen Schritt, wird es dorthin verschoben: auf ein Teil
+dieses Schritts übernimmt es dessen Position, auf die Schrittüberschrift wird es am Ende angehängt.
+Ziehe es auf ein anderes Teil derselben Liste, um die beiden umzusortieren, oder auf eine Gruppe, um
+es in diese Gruppe zu legen. Eine Linie zeigt an, wo das Teil landet; ihre Einrückung verrät, in
+welche Liste es kommt. Gruppen und Workflows lassen sich genauso ziehen, um sie umzusortieren.
+Klicke mit der rechten Maustaste auf ein Teil, um es aus seinem Schritt zu entfernen oder aus dem
+Dokument zu löschen. Klicke mit der rechten Maustaste auf einen Workflow, um einen Schritt
+hinzuzufügen, seine Einstellungen zu öffnen, ihn umzubenennen, ihn zu aktivieren oder zu
+deaktivieren oder ihn zu löschen. Klicke auf ein Teil, um es auszuwählen; mit
+<kbd>Umschalt</kbd>-Klick auf eine weitere Zeile erweiterst du die Auswahl auf die Zeilen
+dazwischen, und mit <kbd>Strg</kbd>-Klick fügst du eine Zeile hinzu oder entfernst sie. Mit
+<kbd>Strg</kbd>+<kbd>Umschalt</kbd>-Klick fügst du den Bereich zur aktuellen Auswahl hinzu. Die
+Auswahl wird auf der Canvas und im Eigenschaftenbereich gespiegelt, sodass mehrere Teile gemeinsam
+verschoben, ausgerichtet, verteilt oder gruppiert werden können. Drücke <kbd>Leertaste</kbd>,
+während die Seitenleiste den Fokus hat, um die ausgewählten Elemente ein- oder auszublenden. Das
+Ausblenden eines Teils oder einer Gruppe entfernt nur sein Bild von der Canvas; die Werkzeugbahnen
+der Schritte, die es als Ziel haben, bleiben sichtbar. Jeder Schritt speichert seine eigene
+Teileliste; ein Schritt ohne Teile läuft für keine Teile. Die Canvas zeigt alle Teile und
+Materialstücke des Dokuments.
 
 Ein Ziel eines Schritts kann auch eine Gruppe statt eines einzelnen Teils sein. Ziehst du eine
 Gruppe auf einen Schritt oder einen Workflow, wird die Gruppe als ein Ziel zugewiesen und nicht in

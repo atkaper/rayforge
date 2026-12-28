@@ -17,6 +17,42 @@ if TYPE_CHECKING:
     from ...doceditor.editor import DocEditor
 
 
+def add_step_with_popover(
+    editor: "DocEditor", workflow: Workflow, anchor: Gtk.Widget
+) -> None:
+    """Shows the step-type popup and adds the chosen step."""
+    if workflow.doc is None:
+        return
+    root = anchor.get_root()
+    window = root if isinstance(root, Gtk.Window) else None
+    machine = editor.context.machine
+    popup = PopoverMenu(
+        step_factories=step_registry.get_factories(
+            machine.get_capabilities() if machine else None
+        ),
+        context=editor.context,
+    )
+    popup.set_parent(anchor)
+    popup.popup()
+
+    def on_closed(popup: PopoverMenu) -> None:
+        if workflow.doc is None or popup.selected_item is None:
+            return
+        new_step = popup.selected_item(editor.context)
+        editor.step.apply_best_recipe_to_step(new_step)
+        command = ListItemCommand(
+            owner_obj=workflow,
+            item=new_step,
+            undo_command="remove_step",
+            redo_command="add_step",
+            name=_("Add step '{name}'").format(name=new_step.name),
+        )
+        workflow.doc.history_manager.execute(command)
+        StepSettingsDialog.present_for_step(editor, new_step, window)
+
+    popup.connect("closed", on_closed)
+
+
 class WorkflowStepList(Gtk.Box):
     """Shows a workflow's steps as editable, reorderable rows."""
 
@@ -97,35 +133,7 @@ class WorkflowStepList(Gtk.Box):
         """Shows the step-type popup anchored at *anchor*."""
         if self.workflow is None or not self.workflow.doc:
             return
-        machine = self.editor.context.machine
-        popup = PopoverMenu(
-            step_factories=step_registry.get_factories(
-                machine.get_capabilities() if machine else None
-            ),
-            context=self.editor.context,
-        )
-        popup.set_parent(anchor)
-        popup.popup()
-        popup.connect("closed", self._on_add_popup_closed)
-
-    def _on_add_popup_closed(self, popup: PopoverMenu):
-        if self.workflow is None or not self.workflow.doc:
-            return
-        if not popup.selected_item:
-            return
-        new_step = popup.selected_item(self.editor.context)
-        self.editor.step.apply_best_recipe_to_step(new_step)
-        command = ListItemCommand(
-            owner_obj=self.workflow,
-            item=new_step,
-            undo_command="remove_step",
-            redo_command="add_step",
-            name=_("Add step '{name}'").format(name=new_step.name),
-        )
-        self.workflow.doc.history_manager.execute(command)
-        StepSettingsDialog.present_for_step(
-            self.editor, new_step, self.get_root()
-        )
+        add_step_with_popover(self.editor, self.workflow, anchor)
 
     def _on_delete_clicked(self, sender, step, **kwargs):
         if self.workflow is None or not self.workflow.doc:

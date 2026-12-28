@@ -73,10 +73,12 @@ Um fluxo de trabalho é uma lista ordenada de passos executada de cima para baix
   trabalho em coordenadas de máquina.
 
 A seção **Operações** lista os fluxos de trabalho na ordem global de execução. Arraste um fluxo de
-trabalho para movê-lo nessa ordem, e use o menu de contexto para renomeá-lo, abrir suas
-configurações, ativá-lo ou desativá-lo, ou excluí-lo. O botão **+** no cabeçalho da seção adiciona
-um fluxo de trabalho com a próxima cor da paleta; a amostra de cor ao lado permite escolher primeiro
-uma cor personalizada.
+trabalho para movê-lo nessa ordem. Clique com o botão direito em um fluxo de trabalho para adicionar
+um passo, abrir suas configurações, renomeá-lo, ativá-lo ou desativá-lo, ou excluí-lo. O botão **+**
+no cabeçalho da seção pergunta primeiro pelo tipo de fluxo de trabalho, **Passo a passo** ou **Peça
+a peça**, antes de adicioná-lo com a próxima cor da paleta e abrir suas configurações. As amostras
+de cor abaixo da lista ainda adicionam o tipo padrão em uma cor escolhida, e o botão de cor
+personalizada permite escolher primeiro outra cor.
 
 ### Tipos de fluxo de trabalho
 

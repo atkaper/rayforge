@@ -84,28 +84,31 @@ principales :
 - **Opérations** : tous les workflows dans l’ordre global d’exécution, avec leurs étapes et les
   pièces sur lesquelles chaque étape agit.
 
-Chaque en-tête de section indique le nombre d’éléments qu’elle contient et un bouton **+** qui
-ajoute directement ce type d’élément : matière, pièces importées, configuration ou workflow.
-Double-cliquez sur une matière pour modifier ses propriétés ; l’ajout d’une configuration ouvre sa
-boîte de dialogue de réglages, et l’ajout d’un workflow ouvre également la sienne. Une configuration
-utilisée par un workflow ne peut pas être supprimée ; supprimez d’abord ce workflow. Les sections
-vides affichent une courte indication au lieu de lignes enfants. Cliquez sur l’en-tête d’une section
-pour la replier ou la déplier. Les workflows et leurs étapes sont dépliés par défaut, afin que les
-pièces sur lesquelles agit chaque étape soient visibles immédiatement ; cliquez sur l’en-tête d’un
-workflow ou d’une étape pour le replier ou le déplier. Faites glisser une pièce sur un workflow pour
-l’ajouter à toutes ses étapes, ou sur une étape pour l’ajouter uniquement à celle-ci. Faites glisser
-une pièce qui appartient déjà à une étape sur une autre étape pour la déplacer : sur une pièce de
-cette étape elle prend sa position, sur l’en-tête de l’étape elle est ajoutée à la fin. Déposez-la
-sur une autre pièce de la même liste pour les réordonner, ou sur un groupe pour la placer dans ce
-groupe. Une ligne indique où la pièce va atterrir, et son retrait montre à quelle liste elle se
-joint. Les groupes et les workflows se glissent de la même façon pour les réordonner. Cliquez avec
-le bouton droit sur une pièce pour la retirer de son étape ou la supprimer du document. Cliquez sur
-une pièce pour la sélectionner, faites <kbd>shift</kbd>-clic sur une autre ligne pour étendre la
-sélection aux lignes intermédiaires, et <kbd>ctrl</kbd>-clic sur une ligne pour l’ajouter ou la
-retirer. Un <kbd>ctrl</kbd>+<kbd>shift</kbd>-clic ajoute l’intervalle à la sélection actuelle. La
-sélection est reflétée sur le canevas et dans le panneau des propriétés, de sorte que plusieurs
-pièces peuvent être déplacées, alignées, réparties ou groupées ensemble. Appuyez sur
-<kbd>espace</kbd> pendant que la barre latérale a le focus pour afficher ou masquer les éléments
+Chaque en-tête de section indique le nombre d’éléments qu’elle contient et un bouton **+**. La
+matière, les pièces importées et les configurations sont ajoutées directement ; le bouton **+** de
+la section **Opérations** demande d’abord si le workflow est **Étape par étape** ou **Pièce par
+pièce**. Double-cliquez sur une matière pour modifier ses propriétés ; l’ajout d’une configuration
+ouvre sa boîte de dialogue de réglages, et l’ajout d’un workflow ouvre sa boîte de dialogue de
+réglages après le choix de son type. Une configuration utilisée par un workflow ne peut pas être
+supprimée ; supprimez d’abord ce workflow. Les sections vides affichent une courte indication au
+lieu de lignes enfants. Cliquez sur l’en-tête d’une section pour la replier ou la déplier. Les
+workflows et leurs étapes sont dépliés par défaut, afin que les pièces sur lesquelles agit chaque
+étape soient visibles immédiatement ; cliquez sur l’en-tête d’un workflow ou d’une étape pour le
+replier ou le déplier. Faites glisser une pièce sur un workflow pour l’ajouter à toutes ses étapes,
+ou sur une étape pour l’ajouter uniquement à celle-ci. Faites glisser une pièce qui appartient déjà
+à une étape sur une autre étape pour la déplacer : sur une pièce de cette étape elle prend sa
+position, sur l’en-tête de l’étape elle est ajoutée à la fin. Déposez-la sur une autre pièce de la
+même liste pour les réordonner, ou sur un groupe pour la placer dans ce groupe. Une ligne indique où
+la pièce va atterrir, et son retrait montre à quelle liste elle se joint. Les groupes et les
+workflows se glissent de la même façon pour les réordonner. Cliquez avec le bouton droit sur une
+pièce pour la retirer de son étape ou la supprimer du document. Faites un clic droit sur un workflow
+pour ajouter une étape, ouvrir ses paramètres, le renommer, l’activer ou le désactiver, ou le
+supprimer. Cliquez sur une pièce pour la sélectionner, faites <kbd>shift</kbd>-clic sur une autre
+ligne pour étendre la sélection aux lignes intermédiaires, et <kbd>ctrl</kbd>-clic sur une ligne
+pour l’ajouter ou la retirer. Un <kbd>ctrl</kbd>+<kbd>shift</kbd>-clic ajoute l’intervalle à la
+sélection actuelle. La sélection est reflétée sur le canevas et dans le panneau des propriétés, de
+sorte que plusieurs pièces peuvent être déplacées, alignées, réparties ou groupées ensemble. Appuyez
+sur <kbd>espace</kbd> pendant que la barre latérale a le focus pour afficher ou masquer les éléments
 sélectionnés. Masquer une pièce ou un groupe ne retire que son image du canevas ; les trajectoires
 des étapes qui la ciblent restent visibles. Chaque étape stocke sa propre liste de pièces ; une
 étape sans pièce ne s’exécute pour aucune pièce. Le canevas affiche toutes les pièces et matières du

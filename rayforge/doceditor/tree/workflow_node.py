@@ -17,6 +17,12 @@ class WorkflowNode(NodeRow):
             return []
         return [
             (
+                _("Add Step…"),
+                lambda: host.workflow_step_add_requested.send(
+                    host, workflow=workflow, anchor=self
+                ),
+            ),
+            (
                 _("Workflow Settings…"),
                 lambda: host.workflow_settings_requested.send(
                     host, workflow=workflow
