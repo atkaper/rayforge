@@ -242,7 +242,7 @@ export function renderHeader(data, rawOptions = {}) {
   const brandLogo = brand.logo
     ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">`
     : '';
-  return `<header class="rfh navbar" role="banner"><div class="rfh__inner"><div class="rfh__left"><button type="button" class="rfh__menu-button" aria-label="Toggle navigation bar" aria-expanded="${options.mobileMenuOpen ? 'true' : 'false'}">${ICON_MENU}</button><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brandLogo}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a><nav class="rfh__links rfh__links--left" aria-label="Main">${leftHtml}</nav></div><div class="rfh__right"><nav class="rfh__links rfh__links--right" aria-label="Secondary">${rightHtml}</nav>${renderPatreon(patreon)}${renderThemeToggle(options)}</div></div>${renderDrawer(data, options)}</header>`;
+  return `<header class="rfh navbar" role="banner"><div class="rfh__inner"><div class="rfh__left"><button type="button" class="rfh__menu-button" aria-label="Toggle navigation bar" aria-expanded="${options.mobileMenuOpen ? 'true' : 'false'}">${ICON_MENU}</button><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brandLogo}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a><nav class="rfh__links rfh__links--left" aria-label="Main">${leftHtml}</nav></div><div class="rfh__right"><nav class="rfh__links rfh__links--right" aria-label="Secondary">${rightHtml}</nav>${renderPatreon(patreon)}${renderThemeToggle(options)}</div></div></header>${renderDrawer(data, options)}`;
 }
 
 function addListener(element, type, handler) {
@@ -285,6 +285,10 @@ export function hydrateHeader(root, data, rawOptions = {}) {
   }
   const options = normalizeOptions(rawOptions);
   const disposers = [];
+  const scope =
+    root && root.querySelector && root !== header
+      ? root
+      : header.parentElement || header;
 
   const menuButton = header.querySelector('.rfh__menu-button');
   if (menuButton) {
@@ -292,9 +296,10 @@ export function hydrateHeader(root, data, rawOptions = {}) {
       addListener(menuButton, 'click', (event) => {
         event.preventDefault();
         if (options.standalone) {
-          const open = header.classList.toggle('is-open');
-          menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+          const open = !document.body.classList.contains('rfh-drawer-open');
+          header.classList.toggle('is-open', open);
           document.body.classList.toggle('rfh-drawer-open', open);
+          menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
         } else if (options.onToggleMobileMenu) {
           options.onToggleMobileMenu();
         }
@@ -303,14 +308,14 @@ export function hydrateHeader(root, data, rawOptions = {}) {
   }
 
   if (options.standalone) {
-    header.querySelectorAll('[data-rfh-close]').forEach((element) => {
+    scope.querySelectorAll('[data-rfh-close]').forEach((element) => {
       disposers.push(
         addListener(element, 'click', () =>
           closeStandaloneMenu(header, menuButton),
         ),
       );
     });
-    header.querySelectorAll('.rfh__drawer a').forEach((element) => {
+    scope.querySelectorAll('.rfh__drawer a').forEach((element) => {
       disposers.push(
         addListener(element, 'click', () =>
           closeStandaloneMenu(header, menuButton),
@@ -431,7 +436,7 @@ export function hydrateHeader(root, data, rawOptions = {}) {
         return;
       }
       closeLocales(header);
-      if (header.classList.contains('is-open')) {
+      if (document.body.classList.contains('rfh-drawer-open')) {
         closeStandaloneMenu(header, menuButton);
       }
     }),

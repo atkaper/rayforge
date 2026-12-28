@@ -396,12 +396,12 @@ html[data-theme='dark'] .rfh__theme-icon--dark {
     transition: transform 0.2s ease;
   }
 
-  .rfh.is-open .rfh__backdrop {
+  body.rfh-drawer-open .rfh__backdrop {
     opacity: 1;
     visibility: visible;
   }
 
-  .rfh.is-open .rfh__drawer {
+  body.rfh-drawer-open .rfh__drawer {
     transform: translateX(0);
   }
 
@@ -455,4 +455,9 @@ html[data-theme='dark'] .rfh__theme-icon--dark {
 
 .navbar-sidebar__backdrop {
   z-index: 210;
+}
+
+/* Lock page scroll while the standalone mobile drawer is open. */
+body.rfh-drawer-open {
+  overflow: hidden;
 }
