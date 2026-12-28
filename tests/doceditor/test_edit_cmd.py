@@ -268,6 +268,31 @@ def test_remove_items_with_undo(
     assert wp2.parent == group1  # Child's parent is still the group
 
 
+def test_remove_items_undo_restores_step_targets(
+    edit_cmd: EditCmd, doc_editor: DocEditor
+):
+    """Removing a targeted part also undoably removes it from the step."""
+    doc = doc_editor.doc
+    wp = WorkPiece(name="Target")
+    doc.add_child(wp)
+    step = Step(typelabel="Contour", name="Cut")
+    step.set_target_uids([wp.uid])
+    doc.workflows[0].add_step(step)
+
+    edit_cmd.remove_items([wp])
+
+    assert wp not in doc.content_items
+    assert step.target_uids == []
+
+    doc_editor.history_manager.undo()
+
+    assert wp in doc.content_items
+    assert step.target_uids == [wp.uid]
+
+    doc_editor.history_manager.redo()
+    assert step.target_uids == []
+
+
 def test_clear_all_items(edit_cmd: EditCmd, doc_editor: DocEditor):
     doc = doc_editor.doc
     wp1 = WorkPiece(name="WP1")

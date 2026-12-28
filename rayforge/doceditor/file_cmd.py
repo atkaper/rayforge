@@ -11,6 +11,7 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
+    Any,
     Optional,
     cast,
 )
@@ -860,6 +861,8 @@ class FileCmd:
         cmd_name: str,
         source_layers: list[SourceLayerInfo] | None = None,
         target_workflow_uid: str | None = None,
+        assets: list["IAsset"] | None = None,
+        color_steps: bool = False,
     ) -> list[Workflow]:
         """
         Adds the imported items to the document model using the history
@@ -867,7 +870,8 @@ class FileCmd:
 
         The pipeline built any workflow the import contributes; this
         decides where it goes and, when it built none, which existing
-        workflow the items join. The whole plan is one undo step.
+        workflow the items join. The whole plan, including assets,
+        default steps and optional coloring, is one undo step.
 
         Returns the workflows that received items.
         """
@@ -880,6 +884,20 @@ class FileCmd:
         )
 
         with self._editor.history_manager.transaction(cmd_name) as t:
+            seen_assets = set(self._editor.doc.assets)
+            for asset in assets or []:
+                if asset.uid in seen_assets:
+                    continue
+                seen_assets.add(asset.uid)
+                t.execute(
+                    ListItemCommand(
+                        owner_obj=self._editor.doc,
+                        item=asset,
+                        undo_command="remove_asset",
+                        redo_command="add_asset",
+                        name=_("Add asset"),
+                    )
+                )
             for owner, item in plan.pairs:
                 t.execute(
                     ListItemCommand(
@@ -907,8 +925,53 @@ class FileCmd:
                         setter_method_name="set_target_uids",
                     )
                 )
+            self._add_default_steps(t, plan.workflows)
+            if color_steps:
+                for step, color in self._editor.doc.plan_step_colors(
+                    replace_duplicates=True
+                ):
+                    t.execute(
+                        ChangePropertyCommand(
+                            target=step,
+                            property_name="color",
+                            new_value=color,
+                            setter_method_name="set_color",
+                            name=_("Color step"),
+                        )
+                    )
 
         return plan.workflows
+
+    def _add_default_steps(
+        self, transaction: Any, workflows: list[Workflow]
+    ) -> None:
+        """Adds default steps to destination workflows as undo commands.
+
+        Workflows that already have steps keep them. The steps are built
+        on a detached scratch workflow and then attached through the
+        transaction, so undo removes them together with the import.
+        """
+        for workflow in workflows:
+            if workflow.has_steps():
+                continue
+            targets = cast(list[IContentItem], workflow.workpieces)
+            for step in self._build_steps_for(None, targets):
+                if step.needs_workpieces and not step.target_uids:
+                    uids = workflow.target_uids
+                    if not uids:
+                        uids = [
+                            wp.uid for wp in self._editor.doc.all_workpieces
+                        ]
+                    step.set_target_uids(uids)
+                transaction.execute(
+                    ListItemCommand(
+                        owner_obj=workflow,
+                        item=step,
+                        undo_command="remove_child",
+                        redo_command="add_child",
+                        name=_("Add default step"),
+                    )
+                )
 
     def _commit_items_to_document(
         self,
@@ -919,6 +982,7 @@ class FileCmd:
         spec: ImportSpec | None = None,
         source_layers: list[SourceLayerInfo] | None = None,
         workflows: list[Workflow] | None = None,
+        color_steps: bool = False,
     ) -> list[Workflow]:
         """
         Adds the imported items and their source to the document model
@@ -926,12 +990,11 @@ class FileCmd:
 
         Returns the workflows that received items.
         """
+        assets_to_add: list[IAsset] = []
         if source:
-            self._editor.doc.add_asset(source)
-
+            assets_to_add.append(source)
         if assets:
-            for asset in assets:
-                self._editor.doc.add_asset(asset)
+            assets_to_add.extend(assets)
 
         cmd_name = _("Import {filename}").format(filename=filename.name)
         mode = self._layer_import_mode(spec)
@@ -942,6 +1005,8 @@ class FileCmd:
             cmd_name,
             source_layers,
             self._target_workflow_uid(spec),
+            assets=assets_to_add,
+            color_steps=color_steps,
         )
 
     def _finalize_import_on_main_thread(
@@ -969,7 +1034,7 @@ class FileCmd:
         # 2. Add the positioned items to the document model. This is also
         #    safe now as all subsequent signal handling will be on the
         #    main thread.
-        dest_workflows = self._commit_items_to_document(
+        self._commit_items_to_document(
             payload.items,
             payload.source,
             filename,
@@ -977,16 +1042,8 @@ class FileCmd:
             spec,
             payload.source_layers,
             payload.workflows,
+            color_steps=True,
         )
-
-        # 3. Add default steps to the destination workflows.
-        if dest_workflows:
-            self._editor.step.add_default_steps_for_workflows(dest_workflows)
-
-        # 4. Color the new steps against the whole document. An import
-        #    builds one workflow per source layer, so coloring within a
-        #    workflow would give every layer's first step the same color.
-        self._editor.doc.color_uncolored_steps(replace_duplicates=True)
 
     def load_file_from_path(
         self,
@@ -1736,7 +1793,7 @@ class FileCmd:
         self._position_newly_imported_items(payload.items, position_mm)
 
         mode = self._layer_import_mode(spec)
-        dest_workflows = self._commit_items(
+        self._commit_items(
             payload.items,
             [],
             mode,
@@ -1744,5 +1801,3 @@ class FileCmd:
             payload.source_layers,
             self._target_workflow_uid(spec),
         )
-        if dest_workflows:
-            self._editor.step.add_default_steps_for_workflows(dest_workflows)
