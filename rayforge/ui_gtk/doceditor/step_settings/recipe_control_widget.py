@@ -174,63 +174,38 @@ class RecipeControlWidget(Adw.ActionRow):
                         ),
                     )
                 )
-            # Apply transformer settings: for each recipe transformer with
-            # recipe_apply=True, find the step's matching dict by name and
-            # overwrite its params with undoable commands.
-            self._apply_recipe_transformers(t, recipe.transformer_dicts)
+            # Apply transformer settings with undoable commands.
+            self._apply_recipe_transformers(t, recipe)
         # Signal to the parent dialog that its widgets need to be synced
         self.recipe_applied.send(self)
         self._update_ui(self.step)
 
     def _apply_recipe_transformers(
-        self, transaction: Any, transformer_dicts: list[dict[str, Any]]
+        self, transaction: Any, recipe: Recipe
     ) -> None:
         """Apply recipe transformer settings to the step's transformers.
 
-        For each recipe dict with ``recipe_apply=True``, find the
-        matching step dict by ``name`` (searching
-        ``per_step_transformers_dicts`` first, then
-        ``per_workpiece_transformers_dicts``). For each param key the
-        step dict already declares (except ``name`` and
-        ``recipe_apply``), emit an undoable ``set_step_param``
-        command. The appropriate step callback matches the step-mode
-        post-processing page's logic.
+        Emit an undoable ``set_step_param`` command for every update
+        reported by :meth:`Recipe.get_step_transformer_updates`. The
+        appropriate step callback matches the step-mode post-processing
+        page's logic.
         """
-        step_dicts_by_name: dict[str, dict[str, Any]] = {}
-        for d in list(self.step.per_step_transformers_dicts) + list(
-            self.step.per_workpiece_transformers_dicts
+        for step_dict, key, value in recipe.get_step_transformer_updates(
+            self.step
         ):
-            name = d.get("name")
-            if name and name not in step_dicts_by_name:
-                step_dicts_by_name[name] = d
-
-        for recipe_dict in transformer_dicts or []:
-            if not recipe_dict.get("recipe_apply", True):
-                continue
-            name = recipe_dict.get("name")
-            if not name:
-                continue
-            step_dict = step_dicts_by_name.get(name)
-            if step_dict is None:
-                continue
             is_per_step = step_dict in (self.step.per_step_transformers_dicts)
             callback = (
                 self.step.per_step_transformer_changed.send
                 if is_per_step
                 else self._send_step_updated
             )
-            for key, value in recipe_dict.items():
-                if key in ("name", "recipe_apply"):
-                    continue
-                if key not in step_dict:
-                    continue
-                self.editor.step.set_step_param(
-                    target_dict=step_dict,
-                    key=key,
-                    new_value=value,
-                    name=_("Apply Recipe Transformer"),
-                    on_change_callback=callback,
-                )
+            self.editor.step.set_step_param(
+                target_dict=step_dict,
+                key=key,
+                new_value=value,
+                name=_("Apply Recipe Transformer"),
+                on_change_callback=callback,
+            )
 
     def _send_step_updated(self) -> None:
         self.step.updated.send(self.step)

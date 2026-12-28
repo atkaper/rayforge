@@ -510,8 +510,9 @@ class ToolContext:
                 name="list_recipes",
                 title="List recipes",
                 description=(
-                    "List the saved material recipes with their settings "
-                    "and the step types they apply to."
+                    "List the saved material recipes with their settings, "
+                    "post-processing settings and the step types they "
+                    "apply to."
                 ),
                 input_schema=_EMPTY_SCHEMA,
                 handler=self.list_recipes,
@@ -522,8 +523,8 @@ class ToolContext:
                 name="apply_recipe",
                 title="Apply a recipe",
                 description=(
-                    "Apply a recipe's settings to a step as one undoable "
-                    "change."
+                    "Apply a recipe's settings and post-processing settings "
+                    "to a step as one undoable change."
                 ),
                 input_schema={
                     "type": "object",
@@ -742,18 +743,29 @@ class ToolContext:
         if manager is None:
             return []
         return [
-            {
-                "uid": recipe.uid,
-                "name": recipe.name,
-                "description": recipe.description,
-                "step_types": list(recipe.target_step_types),
-                "material_uid": recipe.material_uid,
-                "min_thickness_mm": recipe.min_thickness_mm,
-                "max_thickness_mm": recipe.max_thickness_mm,
-                "settings": recipe.get_applied_settings(),
-            }
-            for recipe in manager.get_all_recipes()
+            self._recipe_info(recipe) for recipe in manager.get_all_recipes()
         ]
+
+    @staticmethod
+    def _recipe_info(recipe: Any) -> dict[str, Any]:
+        post_processing = recipe.get_applied_transformers()
+        passes = None
+        for entry in post_processing:
+            if entry.get("name") == MULTIPASS:
+                passes = entry.get("passes", 1)
+                break
+        return {
+            "uid": recipe.uid,
+            "name": recipe.name,
+            "description": recipe.description,
+            "step_types": list(recipe.target_step_types),
+            "material_uid": recipe.material_uid,
+            "min_thickness_mm": recipe.min_thickness_mm,
+            "max_thickness_mm": recipe.max_thickness_mm,
+            "settings": recipe.get_applied_settings(),
+            "post_processing": post_processing,
+            "passes": passes,
+        }
 
     async def describe_step(self, args: dict[str, Any]) -> Any:
         return await self._on_main(self._describe_step, args["step_uid"])
@@ -1107,6 +1119,10 @@ class ToolContext:
             raise ValueError(f"No recipe '{args['recipe_uid']}'")
         settings = recipe.get_settings_for_step(step)
         commands = self._step_commands(step, settings)
+        for target, key, value in recipe.get_step_transformer_updates(step):
+            commands.append(
+                _DictValueCommand(step, target, key, value, f"Set {key}")
+            )
         commands.append(
             ChangePropertyCommand(
                 target=step,

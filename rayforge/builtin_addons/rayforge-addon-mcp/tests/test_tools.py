@@ -13,6 +13,8 @@ from mcp_server.tools import ToolContext
 
 from rayforge.context import get_context
 from rayforge.core.group import Group
+from rayforge.core.recipe import Recipe
+from rayforge.core.recipe_manager import RecipeManager
 from rayforge.core.workpiece import WorkPiece
 from rayforge.doceditor.editor import DocEditor
 from rayforge.machine.models.machine import Laser, Machine
@@ -284,6 +286,113 @@ async def when_multipass_available(tool_context):
         {"name": "MultiPassTransformer", "passes": 1}
     )
     return tool_context, added["uid"]
+
+
+@pytest.mark.asyncio
+async def test_list_recipes_reports_post_processing(tool_context, tmp_path):
+    manager = RecipeManager(tmp_path / "recipes")
+    tool_context.editor.context._recipe_mgr = manager
+    recipe = Recipe(
+        name="Two passes",
+        target_step_types=["CommandStep"],
+        setting_dicts=[
+            {
+                "name": "command_text",
+                "value": "G4 P1",
+                "recipe_apply": True,
+            }
+        ],
+        transformer_dicts=[
+            {
+                "name": "MultiPassTransformer",
+                "enabled": True,
+                "passes": 2,
+                "z_step_down": 0.5,
+                "recipe_apply": True,
+            },
+            {
+                "name": "Smooth",
+                "enabled": False,
+                "recipe_apply": False,
+            },
+        ],
+    )
+    manager.add_recipe(recipe)
+
+    listed = await tool_context.list_recipes({})
+
+    info = listed[0]
+    assert info["settings"] == {"command_text": "G4 P1"}
+    assert info["post_processing"] == [
+        {
+            "name": "MultiPassTransformer",
+            "enabled": True,
+            "passes": 2,
+            "z_step_down": 0.5,
+        }
+    ]
+    assert info["passes"] == 2
+
+
+@pytest.mark.asyncio
+async def test_apply_recipe_applies_transformer_settings(
+    when_multipass_available, tmp_path
+):
+    tool_context, step_uid = when_multipass_available
+    step = tool_context._find_step(step_uid)
+    step.per_workpiece_transformers_dicts.append(
+        {"name": "Smooth", "enabled": False, "amount": 20}
+    )
+    manager = RecipeManager(tmp_path / "recipes")
+    tool_context.editor.context._recipe_mgr = manager
+    recipe = Recipe(
+        name="Two passes",
+        target_step_types=["CommandStep"],
+        setting_dicts=[
+            {
+                "name": "command_text",
+                "value": "G4 P1",
+                "recipe_apply": True,
+            }
+        ],
+        transformer_dicts=[
+            {
+                "name": "MultiPassTransformer",
+                "enabled": True,
+                "passes": 2,
+                "recipe_apply": True,
+            },
+            {
+                "name": "Smooth",
+                "enabled": True,
+                "amount": 35,
+                "recipe_apply": True,
+            },
+        ],
+    )
+    manager.add_recipe(recipe)
+
+    applied = await tool_context.apply_recipe(
+        {"step_uid": step_uid, "recipe_uid": recipe.uid}
+    )
+
+    assert applied["passes"] == 2
+    assert applied["settings"]["passes"] == 2
+    assert step.command_text == "G4 P1"
+    assert step.applied_recipe_uid == recipe.uid
+    multipass = step.per_step_transformers_dicts[0]
+    assert multipass["passes"] == 2
+    smooth = step.per_workpiece_transformers_dicts[0]
+    assert smooth["enabled"] is True
+    assert smooth["amount"] == 35
+
+    await tool_context.undo({})
+
+    assert step.command_text == ""
+    assert step.applied_recipe_uid is None
+    assert multipass["passes"] == 1
+    assert smooth["enabled"] is False
+    assert smooth["amount"] == 20
 
 
 @pytest.mark.asyncio

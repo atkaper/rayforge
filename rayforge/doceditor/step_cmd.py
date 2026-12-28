@@ -117,35 +117,12 @@ class StepCmd:
         """Apply a recipe's transformer settings to a fresh step.
 
         Direct mutation of the step's per-workpiece and per-step
-        transformer dicts, used by the auto-apply path. For each recipe
-        transformer dict with ``recipe_apply=True``, update the step's
-        matching dict (by name) with ``enabled`` and the transformer's
-        params. Only param keys the step's dict already declares are
-        written (recipe files are user-provided).
+        transformer dicts, used by the auto-apply path. Only the updates
+        reported by :meth:`Recipe.get_step_transformer_updates` are
+        written.
         """
-        step_dicts_by_name: dict[str, dict] = {}
-        for d in list(step.per_workpiece_transformers_dicts) + list(
-            step.per_step_transformers_dicts
-        ):
-            name = d.get("name")
-            if name and name not in step_dicts_by_name:
-                step_dicts_by_name[name] = d
-
-        for recipe_dict in recipe.transformer_dicts or []:
-            if not recipe_dict.get("recipe_apply", True):
-                continue
-            name = recipe_dict.get("name")
-            if not name:
-                continue
-            step_dict = step_dicts_by_name.get(name)
-            if step_dict is None:
-                continue
-            for key, value in recipe_dict.items():
-                if key in ("name", "recipe_apply"):
-                    continue
-                if key not in step_dict:
-                    continue
-                step_dict[key] = value
+        for step_dict, key, value in recipe.get_step_transformer_updates(step):
+            step_dict[key] = value
 
     def rename_step(self, step: Step, new_name: str):
         """Renames a step with an undoable command."""

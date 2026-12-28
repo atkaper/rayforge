@@ -523,6 +523,33 @@ class TestRecipe:
         )
         assert recipe.get_applied_settings() == {"cut_speed": 700}
 
+    def test_get_applied_transformers_filters_and_copies(self):
+        """Applied post-processing entries omit recipe_apply and copies."""
+        recipe = Recipe(
+            transformer_dicts=[
+                {
+                    "name": "CropTransformer",
+                    "enabled": True,
+                    "recipe_apply": True,
+                    "offset": 1.5,
+                },
+                {
+                    "name": "Optimize",
+                    "enabled": False,
+                    "recipe_apply": False,
+                },
+                {"name": "", "recipe_apply": True, "enabled": True},
+            ]
+        )
+
+        applied = recipe.get_applied_transformers()
+
+        assert applied == [
+            {"name": "CropTransformer", "enabled": True, "offset": 1.5}
+        ]
+        applied[0]["offset"] = 9.0
+        assert recipe.transformer_dicts[0]["offset"] == 1.5
+
     # --- TRANSFORMER SETTINGS TESTS ---
 
     def _step_with_transformers(
@@ -535,6 +562,67 @@ class TestRecipe:
         step.per_workpiece_transformers_dicts = list(per_wp or [])
         step.per_step_transformers_dicts = list(per_step or [])
         return step
+
+    def test_get_step_transformer_updates(self):
+        """Only applied entries with declared step keys become updates."""
+        step = self._step_with_transformers(
+            per_wp=[
+                {
+                    "name": "CropTransformer",
+                    "enabled": True,
+                    "offset": 0.5,
+                },
+                {
+                    "name": "Smooth",
+                    "enabled": False,
+                    "amount": 20,
+                },
+            ],
+            per_step=[
+                {
+                    "name": "MultiPassTransformer",
+                    "enabled": True,
+                    "passes": 1,
+                }
+            ],
+        )
+        recipe = Recipe(
+            transformer_dicts=[
+                {
+                    "name": "MultiPassTransformer",
+                    "recipe_apply": True,
+                    "passes": 3,
+                    "z_step_down": 0.2,
+                },
+                {
+                    "name": "CropTransformer",
+                    "recipe_apply": True,
+                    "offset": 9.0,
+                    "foreign_key": 7,
+                },
+                {
+                    "name": "Smooth",
+                    "recipe_apply": False,
+                    "amount": 50,
+                },
+                {
+                    "name": "MissingTransformer",
+                    "recipe_apply": True,
+                    "enabled": True,
+                },
+            ]
+        )
+
+        updates = recipe.get_step_transformer_updates(step)
+
+        assert updates == [
+            (step.per_step_transformers_dicts[0], "passes", 3),
+            (
+                step.per_workpiece_transformers_dicts[0],
+                "offset",
+                9.0,
+            ),
+        ]
 
     def test_transformer_dicts_round_trip(self):
         """transformer_dicts survives to_dict/from_dict."""

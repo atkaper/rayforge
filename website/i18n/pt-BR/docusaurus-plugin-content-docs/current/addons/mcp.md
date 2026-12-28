@@ -65,7 +65,7 @@ RAYFORGE_MCP_PORT=9999 rayforge
 | `list_step_types`              | Lista os tipos de operação que um passo pode usar                                                                 |
 | `add_step`, `remove_step`      | Adiciona e remove operações em um fluxo de trabalho                                                               |
 | `describe_step`, `set_step`    | Lê e altera ajustes do passo, como potência, velocidade, destinos e passagens                                     |
-| `list_recipes`, `apply_recipe` | Lê as receitas de material salvas e aplica uma a um passo                                                         |
+| `list_recipes`, `apply_recipe` | Lê as receitas de material salvas com seus ajustes e pós-processamento, e aplica uma a um passo                   |
 | `preview`                      | Renderiza a tela como PNG                                                                                         |
 | `save_project`                 | Salva o documento como projeto `.ryp`                                                                             |
 | `undo`, `redo`                 | Percorre o histórico do documento                                                                                 |

@@ -70,6 +70,37 @@ def test_applying_recipe_uses_setters(editor, step):
 
 
 @pytest.mark.ui
+def test_applying_recipe_updates_transformers(editor, step):
+    _page, _widget = _make_page(editor, step)
+    step.per_step_transformers_dicts = [
+        {
+            "name": "MultiPassTransformer",
+            "enabled": True,
+            "passes": 1,
+            "z_step_down": 0.0,
+        }
+    ]
+    recipe = Recipe(
+        name="Two Passes",
+        transformer_dicts=[
+            {
+                "name": "MultiPassTransformer",
+                "recipe_apply": True,
+                "enabled": True,
+                "passes": 2,
+                "z_step_down": 0.5,
+            }
+        ],
+    )
+
+    _page.recipe_control._apply_recipe(recipe)
+
+    transformer = step.per_step_transformers_dicts[0]
+    assert transformer["passes"] == 2
+    assert transformer["z_step_down"] == 0.5
+
+
+@pytest.mark.ui
 def test_resync_overrides_pending_edit(editor, step):
     """Applying a recipe overrides a pending (debounced) user edit."""
     page, widget = _make_page(editor, step)
