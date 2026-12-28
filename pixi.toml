@@ -13,30 +13,30 @@ video = { features = ["video-tools"], solve-group = "video" }
 
 [feature.app.dependencies]
 adwaita-icon-theme = "==51.0"
-glib = "==2.90.0|==2.90.1|==2.90.2|==2.90.1|==2.90.2|==2.90.0"
+glib = "==2.90.3"
 cairo = "==1.18.6"
 expat = "==2.11.0"
-gettext = "==0.25.1"
+gettext = "==1.0"
 gobject-introspection = "==1.86.0"
-gtk4 = "==4.24.2|==4.24.1|==4.24.2|==4.24.1|==4.24.2|==4.24.1|==4.24.2"
+gtk4 = "==4.24.2"
 libheif = "==1.23.7"
 libvips = "==8.19.0"
 openslide = "==4.0.1"
-poppler = "==26.11.0"
-python = "==3.15.2|==3.13.18|==3.15.2|==3.13.18|==3.15.2"
+poppler = "==26.12.0"
+python = "==3.13.18|==3.15.3|==3.14.11|==3.15.3|==3.13.18|==3.14.11"
 librsvg = "==2.62.4"
 pluggy = "==1.7.0"
 numpy = "==2.5.5"
 pycairo = "==1.29.2"
 PyOpenGL = "==3.1.10"
 PyOpenGL-accelerate = "==3.1.10"
-PyGObject = "==3.58.1"
+PyGObject = "==3.58.2"
 pkg-config = "==0.29.2"
 rust = "==1.100.1"
 patchelf = "==0.19.3"
 
 [feature.app.pypi-dependencies]
-raygeo = "==2.9.8"
+raygeo = "==2.10.0"
 rayforge = { editable = true, path = "." }
 ruida-pa = "==0.24.0"
 aiohttp = "==3.14.5"
@@ -44,13 +44,13 @@ asyncudp = "==0.11.0"
 blinker = "==1.9.0"
 build = "==1.6.1"
 GitPython = "==3.2.1"
-platformdirs = "==4.14.9"
+platformdirs = "==4.16.0"
 pyserial = "==3.5"
 pyvips = "==3.2.0"
-PyYAML = "==6.0.4"
-semver = "==3.2.1"
-trimesh = "==5.2.2"
-vtracer = "==1.0.0"
+PyYAML = "==6.0.5"
+semver = "==3.2.2"
+trimesh = "==5.2.6"
+vtracer = "==1.1.0"
 
 [feature.app.target.linux-64.dependencies]
 xorg-xproto = "==7.0.31"
@@ -70,30 +70,30 @@ xorg-libxinerama = "==1.1.6"
 xorg-libxrandr = "==1.5.5"
 
 [feature.build-tools.dependencies]
-gettext = "==0.25.1"
+gettext = "==1.0"
 
 [feature.test.dependencies]
 pytest = "==9.2.0"
-appstream = "==1.2.3|==1.1.1"
+appstream = "==1.2.4"
 
 [feature.test.pypi-dependencies]
 cairosvg = "==2.9.1"
 pytest-asyncio = "==1.5.0"
 pytest-mock = "==3.17.0"
 pytest-cov = "==7.1.0"
-pytest-xdist = "==3.8.0"
+pytest-xdist = "==3.9.0"
 pygobject-stubs = "==2.20.0"
 flake8 = "==7.5.0"
 pyflakes = "==4.1.0"
 pyright = "==1.1.414"
-ruff = "==0.17.6"
+ruff = "==0.17.8"
 pre-commit = "==4.7.0"
 
 [feature.website.dependencies]
-nodejs = "==26.13.1"
+nodejs = "==26.15.1"
 [feature.video-tools.dependencies]
 ffmpeg = "==9.1.0"
-python = "==3.15.2"
+python = "==3.15.3"
 
 [feature.video-tools.pypi-dependencies]
 pillow = "==13.0.0"
@@ -196,7 +196,7 @@ libadwaita = "==1.10.0"
 pygobject = ">=3.55.0"
 
 [target.linux-64.dependencies]
-libglvnd = "==1.7.0"
+libglvnd = "==1.7.1"
 
 # Tasks for developing and generating the website
 [feature.website.tasks]
