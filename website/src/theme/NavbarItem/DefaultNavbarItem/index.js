@@ -2,6 +2,8 @@ import React from 'react';
 import DefaultNavbarItem from '@theme-original/NavbarItem/DefaultNavbarItem';
 import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import siteNav from '../../../../static/site-nav.json';
+import {localizedItemLabel} from '../../../../static/site-header.js';
 import styles from './styles.module.css';
 
 export default function NavbarItemWrapper(props) {
@@ -14,6 +16,9 @@ export default function NavbarItemWrapper(props) {
   // browser navigate to it; a Docusaurus Link would be handled by the
   // client-side router and show the website's 404 page instead.
   if (props.shop) {
+    const shopItem =
+      (siteNav.left || []).find((item) => item.shop) || {label: props.label};
+    const label = localizedItemLabel(shopItem, i18n.currentLocale);
     let href = props.href || '/shop/';
     if (i18n.currentLocale && i18n.currentLocale !== i18n.defaultLocale) {
       const separator = href.includes('?') ? '&' : '?';
@@ -25,14 +30,14 @@ export default function NavbarItemWrapper(props) {
       return (
         <li className="menu__list-item">
           <a href={href} className="menu__link">
-            {props.label}
+            {label}
           </a>
         </li>
       );
     }
     return (
       <a href={href} className="navbar__item navbar__link">
-        {props.label}
+        {label}
       </a>
     );
   }

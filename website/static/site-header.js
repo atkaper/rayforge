@@ -111,6 +111,50 @@ function normalizeLocaleCode(code) {
   return String(code || '').replace(/-/g, '_').toLowerCase();
 }
 
+export function localizedItemLabel(item, locale) {
+  const labels = item && item.labels ? item.labels : null;
+  if (labels) {
+    if (labels[locale]) {
+      return labels[locale];
+    }
+    const target = normalizeLocaleCode(locale);
+    for (const [code, value] of Object.entries(labels)) {
+      if (normalizeLocaleCode(code) === target) {
+        return value;
+      }
+    }
+  }
+  return String((item && item.label) || '');
+}
+
+function uiText(data, key, locale, fallback) {
+  const strings = data && data.ui ? data.ui[key] : null;
+  if (strings) {
+    if (strings[locale]) {
+      return strings[locale];
+    }
+    const target = normalizeLocaleCode(locale);
+    for (const [code, value] of Object.entries(strings)) {
+      if (normalizeLocaleCode(code) === target) {
+        return value;
+      }
+    }
+  }
+  return fallback;
+}
+
+function rememberLocale(code) {
+  const normalized = normalizeLocaleCode(code);
+  if (!normalized) {
+    return;
+  }
+  try {
+    window.localStorage.setItem('rfh-locale', normalized);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 function localesFor(data, options) {
   const locales = Array.isArray(data.locales) ? data.locales : [];
   if (!options.availableLocales || options.availableLocales.length === 0) {
@@ -202,7 +246,8 @@ function renderAnchor(item, options, baseClass) {
     .filter(Boolean)
     .join(' ');
   const icon = item.external && item.presentation !== 'patreon' ? ICON_EXTERNAL : '';
-  return `<a ${attrs}>${escapeHtml(item.label)}${icon}</a>`;
+  const label = localizedItemLabel(item, options.locale);
+  return `<a ${attrs}><span class="rfh__label">${escapeHtml(label)}</span>${icon}</a>`;
 }
 
 function renderLocale(data, options) {
@@ -223,11 +268,12 @@ function renderLocale(data, options) {
   return `<div class="rfh__locale"><button type="button" class="rfh__link rfh__locale-toggle" aria-haspopup="true" aria-expanded="false">${ICON_LANGUAGE}<span class="rfh__locale-label">${escapeHtml(current.label)}</span></button><ul class="rfh__locale-menu" role="menu">${items}</ul></div>`;
 }
 
-function renderPatreon(item) {
+function renderPatreon(item, data, options) {
   if (!item) {
     return '';
   }
-  return `<a class="rfh__patreon" href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="Support Rayforge on Patreon" title="Patreon"><img src="${PATREON_IMAGE}" alt="Become a Patron"></a>`;
+  const label = uiText(data, 'becomePatron', options.locale, 'Become a Patron');
+  return `<a class="rfh__patreon" href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><img src="${PATREON_IMAGE}" alt="${escapeHtml(label)}"></a>`;
 }
 
 function renderThemeToggle(options) {
@@ -264,10 +310,12 @@ function renderDrawer(data, options) {
       return `<li><a class="rfh__drawer-link${active ? ' rfh__drawer-link--active' : ''}" data-rfh-locale="${escapeHtml(locale.code)}" data-rfh-locale-href="${escapeHtml(locale.href || '/')}" href="${escapeHtml(href)}" lang="${escapeHtml(locale.code)}">${escapeHtml(locale.label)}</a></li>`;
     })
     .join('');
+  const languagesLabel = uiText(data, 'languages', options.locale, 'Languages');
+  const patronLabel = uiText(data, 'becomePatron', options.locale, 'Become a Patron');
   const patreonLink = patreon
-    ? `<li><a class="rfh__drawer-link" href="${escapeHtml(patreon.href)}" target="_blank" rel="noopener noreferrer">Become a Patron</a></li>`
+    ? `<li><a class="rfh__drawer-link" data-rfh-ui="becomePatron" href="${escapeHtml(patreon.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(patronLabel)}</a></li>`
     : '';
-  return `<div class="rfh__backdrop" data-rfh-close="true"></div><aside class="rfh__drawer" aria-label="Mobile navigation"><div class="rfh__drawer-header"><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brand.logo ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">` : ''}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a>${renderThemeToggle(options)}</div><ul class="rfh__drawer-list">${links}<li class="rfh__drawer-section">Languages</li>${localeLinks}${patreonLink}</ul></aside>`;
+  return `<div class="rfh__backdrop" data-rfh-close="true"></div><aside class="rfh__drawer" aria-label="Mobile navigation"><div class="rfh__drawer-header"><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brand.logo ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">` : ''}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a>${renderThemeToggle(options)}</div><ul class="rfh__drawer-list">${links}<li class="rfh__drawer-section" data-rfh-ui="languages">${escapeHtml(languagesLabel)}</li>${localeLinks}${patreonLink}</ul></aside>`;
 }
 
 export function renderHeader(data, rawOptions = {}) {
@@ -289,7 +337,7 @@ export function renderHeader(data, rawOptions = {}) {
   const brandLogo = brand.logo
     ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">`
     : '';
-  return `<header class="rfh navbar" role="banner"><div class="rfh__inner"><div class="rfh__left"><button type="button" class="rfh__menu-button" aria-label="Toggle navigation bar" aria-expanded="${options.mobileMenuOpen ? 'true' : 'false'}">${ICON_MENU}</button><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brandLogo}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a><nav class="rfh__links rfh__links--left" aria-label="Main">${leftHtml}</nav></div><div class="rfh__right"><nav class="rfh__links rfh__links--right" aria-label="Secondary">${rightHtml}</nav>${renderPatreon(patreon)}${renderThemeToggle(options)}</div></div></header>${renderDrawer(data, options)}`;
+  return `<header class="rfh navbar" role="banner"><div class="rfh__inner"><div class="rfh__left"><button type="button" class="rfh__menu-button" aria-label="Toggle navigation bar" aria-expanded="${options.mobileMenuOpen ? 'true' : 'false'}">${ICON_MENU}</button><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brandLogo}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a><nav class="rfh__links rfh__links--left" aria-label="Main">${leftHtml}</nav></div><div class="rfh__right"><nav class="rfh__links rfh__links--right" aria-label="Secondary">${rightHtml}</nav>${renderPatreon(patreon, data, options)}${renderThemeToggle(options)}</div></div></header>${renderDrawer(data, options)}`;
 }
 
 function addListener(element, type, handler) {
@@ -336,6 +384,15 @@ export function hydrateHeader(root, data, rawOptions = {}) {
     root && root.querySelector && root !== header
       ? root
       : header.parentElement || header;
+
+  rememberLocale(options.locale);
+  scope.querySelectorAll('[data-rfh-locale]').forEach((link) => {
+    disposers.push(
+      addListener(link, 'click', () =>
+        rememberLocale(link.getAttribute('data-rfh-locale')),
+      ),
+    );
+  });
 
   const menuButton = header.querySelector('.rfh__menu-button');
   if (menuButton) {
@@ -506,6 +563,10 @@ export function updateHeader(root, data, rawOptions = {}) {
       : header.parentElement || header;
   const options = normalizeOptions(rawOptions);
   const currentLocale = localeFor(options.locale, data, options);
+  const navItems = [
+    ...(Array.isArray(data.left) ? data.left : []),
+    ...(Array.isArray(data.right) ? data.right : []),
+  ];
 
   scope.querySelectorAll('[data-rfh-brand]').forEach((brand) => {
     const brandData = data.brand || {};
@@ -524,6 +585,20 @@ export function updateHeader(root, data, rawOptions = {}) {
     const isDrawerLink = element.classList.contains('rfh__drawer-link');
     if (!isLink && !isDrawerLink) {
       return;
+    }
+    const itemData = navItems.find(
+      (navItem) =>
+        String(navItem.href || '') === rawHref &&
+        Boolean(navItem.shop) === shop,
+    );
+    if (itemData) {
+      const labelElement = element.querySelector('.rfh__label');
+      if (labelElement) {
+        labelElement.textContent = localizedItemLabel(
+          itemData,
+          options.locale,
+        );
+      }
     }
     const baseClass = isDrawerLink ? 'rfh__drawer-link' : 'rfh__link';
     const active = itemIsActive(item, options);
@@ -562,6 +637,19 @@ export function updateHeader(root, data, rawOptions = {}) {
 
   scope.querySelectorAll('.rfh__locale-label').forEach((label) => {
     label.textContent = currentLocale.label;
+  });
+
+  scope.querySelectorAll('[data-rfh-ui]').forEach((element) => {
+    const key = element.getAttribute('data-rfh-ui');
+    if (!key) {
+      return;
+    }
+    element.textContent = uiText(
+      data,
+      key,
+      options.locale,
+      element.textContent,
+    );
   });
 
   scope.querySelectorAll('.rfh__theme').forEach((themeButton) => {
