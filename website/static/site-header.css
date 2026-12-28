@@ -54,6 +54,7 @@ html[data-theme='dark'] header.rfh {
 .rfh *::before,
 .rfh *::after {
   box-sizing: border-box;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .rfh-host,
