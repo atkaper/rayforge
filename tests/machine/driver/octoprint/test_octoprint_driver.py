@@ -686,7 +686,7 @@ class TestWcsOffset:
         await connected_driver.set_wcs_offset("G54", 1.0, 2.0, 3.0)
         await wait_until(
             lambda: (
-                {"command": "G10 L2 P1 X1.000 Y2.000 Z3.000"}
+                {"command": "G10 L2 P1 X1.0 Y2.0 Z3.0"}
                 in octoprint_device.commands
             )
         )
