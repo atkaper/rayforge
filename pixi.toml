@@ -197,6 +197,7 @@ pygobject = ">=3.55.0"
 
 [target.linux-64.dependencies]
 libglvnd = "==1.7.1"
+libgles = "==1.7.1"
 
 # Tasks for developing and generating the website
 [feature.website.tasks]
