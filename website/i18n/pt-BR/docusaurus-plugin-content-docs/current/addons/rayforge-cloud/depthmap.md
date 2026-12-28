@@ -6,9 +6,9 @@ description:
 
 # Mapa de profundidade
 
-O serviço Mapa de profundidade transforma uma fotografia em um mapa de altura em tons de cinza que
-pode ser gravado com potência laser variável. As áreas claras e escuras do resultado controlam a
-profundidade da gravação no material.
+O serviço Mapa de profundidade transforma uma fotografia em um mapa de altura em tons de cinza. A
+gravação é uma etapa separada; a operação de gravação selecionada decide como os valores de brilho
+do mapa são aplicados.
 
 ![A caixa de diálogo Gerar mapa de profundidade](/screenshots/addon-cloud-depthmap.webp)
 
@@ -37,7 +37,7 @@ enviada ao serviço. A nova peça mantém o tamanho físico da origem e é coloc
 
 - **Realçar relevo** destaca os detalhes da superfície. Desative para manter a faixa de profundidade
   do próprio modelo, que é mais plana, mas estritamente fiel.
-- **Inverter** faz das áreas claras os cortes mais profundos.
+- **Inverter** inverte os valores claros e escuros do mapa de profundidade gerado.
 - **Intensidade do realce** controla quanto relevo é elevado. Valores mais altos também elevam mais
   ruído.
 - **Resolução** é o número de pixels com que o modelo trabalha. Valores mais altos mantêm mais

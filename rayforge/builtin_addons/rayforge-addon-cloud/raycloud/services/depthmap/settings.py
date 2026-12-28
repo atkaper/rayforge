@@ -20,7 +20,7 @@ MAX_PROCESS_RES = 1536
 @dataclass
 class DepthMapSettings:
     process_res: int = DEFAULT_PROCESS_RES
-    enhance: bool = True
+    enhance: bool = False
     invert: bool = False
     clip_limit: float = 2.0
 
@@ -44,7 +44,7 @@ class DepthMapSettings:
         options = dict(params or {})
         return cls(
             process_res=options.get("process_res", DEFAULT_PROCESS_RES),
-            enhance=options.get("enhance", True),
+            enhance=options.get("enhance", False),
             invert=options.get("invert", False),
             clip_limit=options.get("clip_limit", 2.0),
         )

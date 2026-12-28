@@ -4,9 +4,8 @@ description: "Turn a photo into a grayscale depth map for variable-power engravi
 
 # Depthmap
 
-The Depthmap service turns a photograph into a grayscale height map that can be engraved with
-variable laser power. Bright and dark areas of the result control how deeply the material is
-engraved.
+The Depthmap service turns a photograph into a grayscale height map. Engraving is a separate step;
+the selected engraving operation decides how the map's brightness values are applied.
 
 ![The Generate Depth Map dialog](/screenshots/addon-cloud-depthmap.webp)
 
@@ -33,7 +32,7 @@ service. The new part keeps the source's physical size and is placed beside it i
 
 - **Enhance Relief** brings out surface detail. Turn it off to keep the model's own depth range,
   which is flatter but strictly faithful.
-- **Invert** makes bright areas the deepest cuts.
+- **Invert** reverses light and dark values in the generated depth map.
 - **Enhancement Strength** controls how much relief is lifted. Higher values also lift more noise.
 - **Resolution** is the number of pixels the model works at. Higher values keep finer detail and
   take longer.
