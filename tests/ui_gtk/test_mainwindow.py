@@ -135,8 +135,8 @@ def _find_button(widget, label: str):
 
 
 @pytest.fixture
-def app_and_window(ui_context_initializer, request, monkeypatch):
-    """Sets up the Adw.Application and MainWindow without blocking."""
+def app_and_window_factory(ui_context_initializer, request, monkeypatch):
+    """Returns a factory that sets up Adw.Application and MainWindow."""
     from rayforge.ui_gtk import sim3d
 
     sim3d.initialize()
@@ -159,33 +159,39 @@ def app_and_window(ui_context_initializer, request, monkeypatch):
         settings.set_property("gtk-enable-animations", False)
 
     registry_baseline = registry.live_element_count()
-    win = None
+    created = []
 
-    class TestApp(Adw.Application):
-        win: MainWindow | None = None
+    def create(*, sidebar_width=None, on_map=None):
+        if sidebar_width is not None:
+            config.set_sidebar_width(sidebar_width)
 
-        def do_activate(self):
-            nonlocal win
-            win = MainWindow(application=self)
-            win.set_default_size(1280, 800)
-            self.win = win
+        class TestApp(Adw.Application):
+            win: MainWindow | None = None
 
-    test_name = request.node.name.replace("_", "-")
-    app_id = f"org.rayforge.rayforge.test.{test_name}"
-    app = TestApp(application_id=app_id)
-    app.register(None)
-    app.activate()
-    process_events_for_duration(0.5)
+            def do_activate(self):
+                win = MainWindow(application=self)
+                win.set_default_size(1280, 800)
+                self.win = win
 
-    assert hasattr(app, "win") and app.win is not None
-    win = app.win
-    win.present()
-    process_events_for_duration(0.5)
+        test_name = request.node.name.replace("_", "-")
+        app_id = f"org.rayforge.rayforge.test.{test_name}"
+        app = TestApp(application_id=app_id)
+        app.register(None)
+        app.activate()
+        process_events_for_duration(0.5)
 
-    yield app, win
+        assert hasattr(app, "win") and app.win is not None
+        win = app.win
+        if on_map is not None:
+            win.connect("map", on_map)
+        win.present()
+        process_events_for_duration(0.5)
+        created.append((app, win))
+        return app, win
 
-    # Teardown
-    if win:
+    yield create
+
+    for app, win in reversed(created):
         win.doc_editor.cleanup()
         # Drop the test app's strong reference so the window can be
         # collected after it is destroyed.
@@ -194,15 +200,19 @@ def app_and_window(ui_context_initializer, request, monkeypatch):
         # response would open a file chooser.
         win.destroy()
         app.quit()
-    process_events_for_duration(0.2)
-    # Destroy handlers synchronize the canvas from the document, so the
-    # elements are released only after the window is gone.
-    if win:
+        process_events_for_duration(0.2)
+        # Destroy handlers synchronize the canvas from the document, so
+        # the elements are released only after the window is gone.
         win.surface.remove_all()
     assert registry.live_element_count() == registry_baseline, (
         "Canvas elements outlived the window teardown"
     )
     gc.collect()
+
+
+@pytest.fixture
+def app_and_window(app_and_window_factory):
+    return app_and_window_factory()
 
 
 @pytest.mark.ui
@@ -597,6 +607,25 @@ def test_toggle_sidebar_action_hides_and_restores_it(app_and_window):
     win.close_modal_page()
     process_events_for_duration(0.2)
     assert win.sidebar.get_visible()
+
+
+@pytest.mark.ui
+def test_saved_sidebar_width_applies_before_map_handlers(
+    app_and_window_factory,
+):
+    seen = {}
+
+    def probe(widget):
+        seen["position"] = widget.content_paned.get_position()
+        seen["desired_width"] = widget.sidebar.desired_width
+
+    _app, win = app_and_window_factory(sidebar_width=420, on_map=probe)
+
+    assert seen == {"position": 420, "desired_width": 420}
+    max_position = win.content_paned.get_property("max-position")
+    assert max_position > 0
+    assert win.content_paned.get_position() == min(420, max_position)
+    assert win.sidebar.desired_width == 420
 
 
 @pytest.mark.ui

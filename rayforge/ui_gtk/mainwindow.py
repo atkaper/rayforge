@@ -278,6 +278,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.content_paned.set_shrink_start_child(False)
         self.content_paned.set_shrink_end_child(False)
         self.sidebar = Sidebar(self.doc_editor)
+        self.sidebar.set_desired_width(get_context().config.sidebar_width)
         self.content_paned.set_start_child(self.sidebar)
         self._sidebar_width_timeout_id: int | None = None
         self.content_paned.connect(
@@ -626,6 +627,8 @@ class MainWindow(Adw.ApplicationWindow):
         """
         # Disconnect self to ensure it only runs once
         self.disconnect_by_func(self._trigger_startup_tasks)
+
+        self._restore_sidebar_width()
 
         # Initialize usage tracking based on saved consent
         config = get_context().config
