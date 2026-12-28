@@ -342,7 +342,7 @@ export function hydrateHeader(root, data, rawOptions = {}) {
     );
   });
 
-  header.querySelectorAll('.rfh__theme').forEach((themeButton) => {
+  scope.querySelectorAll('.rfh__theme').forEach((themeButton) => {
     disposers.push(
       addListener(themeButton, 'click', () => {
         if (options.onToggleTheme) {
@@ -453,15 +453,19 @@ export function updateHeader(root, data, rawOptions = {}) {
   if (!header) {
     return;
   }
+  const scope =
+    root && root.querySelector && root !== header
+      ? root
+      : header.parentElement || header;
   const options = normalizeOptions(rawOptions);
   const currentLocale = localeFor(options.locale, data);
 
-  header.querySelectorAll('[data-rfh-brand]').forEach((brand) => {
+  scope.querySelectorAll('[data-rfh-brand]').forEach((brand) => {
     const brandData = data.brand || {};
     brand.setAttribute('href', resolveBrandHref(brandData.href, options));
   });
 
-  header.querySelectorAll('[data-rfh-href]').forEach((element) => {
+  scope.querySelectorAll('[data-rfh-href]').forEach((element) => {
     const rawHref = element.getAttribute('data-rfh-href') || '';
     const external = element.hasAttribute('target');
     const shop = element.hasAttribute('data-rfh-shop');
@@ -491,7 +495,7 @@ export function updateHeader(root, data, rawOptions = {}) {
     }
   });
 
-  header.querySelectorAll('[data-rfh-locale]').forEach((element) => {
+  scope.querySelectorAll('[data-rfh-locale]').forEach((element) => {
     const code = element.getAttribute('data-rfh-locale');
     const locale = localeFor(code, data);
     const href = localizedLocaleHref(locale, options);
@@ -508,11 +512,11 @@ export function updateHeader(root, data, rawOptions = {}) {
     }
   });
 
-  header.querySelectorAll('.rfh__locale-label').forEach((label) => {
+  scope.querySelectorAll('.rfh__locale-label').forEach((label) => {
     label.textContent = currentLocale.label;
   });
 
-  header.querySelectorAll('.rfh__theme').forEach((themeButton) => {
+  scope.querySelectorAll('.rfh__theme').forEach((themeButton) => {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     themeButton.setAttribute(
       'aria-label',
