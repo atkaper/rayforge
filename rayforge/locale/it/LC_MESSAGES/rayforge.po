@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2026-12-04 09:51+0100\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -11262,6 +11262,18 @@ msgid "Mist"
 msgstr "Nebulizzato"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "Aggiungi risorsa"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "Colora passaggio"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "Aggiungi passaggio predefinito"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "Importa {filename}"
@@ -11402,7 +11414,7 @@ msgstr "Attiva/disattiva passaggio"
 msgid "Change step color"
 msgstr "Cambia colore del passaggio"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "Cambia destinazioni del passaggio"
 

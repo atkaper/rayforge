@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10647,6 +10647,18 @@ msgid "Mist"
 msgstr ""
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr ""
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr ""
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr ""
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr ""
@@ -10778,7 +10790,7 @@ msgstr ""
 msgid "Change step color"
 msgstr ""
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr ""
 

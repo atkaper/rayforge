@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2026-09-27 22:58\n"
 "Last-Translator: Samuel Abels <knipknap@gmail.com>\n"
 "Language-Team: none\n"
@@ -10999,6 +10999,18 @@ msgid "Mist"
 msgstr "मिस्ट"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "एसेट जोड़ें"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "चरण रंगें"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "डिफ़ॉल्ट चरण जोड़ें"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "{filename} आयात करें"
@@ -11135,7 +11147,7 @@ msgstr "चरण टॉगल करें"
 msgid "Change step color"
 msgstr "चरण रंग बदलें"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "चरण लक्ष्य बदलें"
 

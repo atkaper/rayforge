@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2025-07-24 22:08+0200\n"
 "Last-Translator: Samuel Abels <knipknap@gmail.com>\n"
 "Language-Team: none\n"
@@ -11307,6 +11307,18 @@ msgid "Mist"
 msgstr "Nebel"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "Element hinzufügen"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "Schritt einfärben"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "Standard-Schritt hinzufügen"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "{filename} importieren"
@@ -11447,7 +11459,7 @@ msgstr "Schritt umschalten"
 msgid "Change step color"
 msgstr "Schrittfarbe ändern"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "Schrittziele ändern"
 

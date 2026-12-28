@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2025-10-15 07:10+0200\n"
 "Last-Translator: Samuel <knipknap@gmail.com>\n"
 "Language-Team: French\n"
@@ -11333,6 +11333,18 @@ msgid "Mist"
 msgstr "Brouillard"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "Ajouter une ressource"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "Colorer l'étape"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "Ajouter une étape par défaut"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "Importer {filename}"
@@ -11474,7 +11486,7 @@ msgstr "Basculer l'étape"
 msgid "Change step color"
 msgstr "Changer la couleur de l'étape"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "Changer les cibles de l'étape"
 

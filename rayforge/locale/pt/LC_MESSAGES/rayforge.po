@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2025-07-24 22:09+0200\n"
 "Last-Translator: Samuel Abels <knipkap@gmail.com>\n"
 "Language-Team: Portuguese <LL@li.org>\n"
@@ -11234,6 +11234,18 @@ msgid "Mist"
 msgstr "Névoa"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "Adicionar recurso"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "Colorir passo"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "Adicionar passo padrão"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "Importar {filename}"
@@ -11374,7 +11386,7 @@ msgstr "Alternar passo"
 msgid "Change step color"
 msgstr "Alterar cor do passo"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "Alterar destinos do passo"
 

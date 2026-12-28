@@ -51,6 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vertical position
 - UI: the saved sidebar width is applied before the startup project
   loads, and sidebar row context menus stay usable through activation
+- Add-ons: tasks that call functions or classes from an add-on resolve
+  the add-on's modules in worker processes again instead of failing
+  with `ModuleNotFoundError`
+- Jobs: progress, live time estimates and completion detection follow
+  the machine-space operations that the encoder and driver use, so jobs
+  with rotary axis replacement or scaled arcs keep accurate progress
+  and time estimates instead of collapsing or ending as cancelled after
+  completing
 - MCP: the canvas preview renders offscreen instead of waiting for a
   redraw, so it works while the window is hidden
 - MCP: applying a recipe also applies its post-processing settings such

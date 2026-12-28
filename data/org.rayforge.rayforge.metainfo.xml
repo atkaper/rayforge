@@ -98,7 +98,8 @@
       <description>
         <p>HPGL export, an extended lens model and a sharper camera
         workspace, workflow step actions and a workflow type picker,
-        depth map defaults, and OctoPrint and Epilog fixes</p>
+        depth map defaults, and OctoPrint, Epilog, contour, MCP and job
+        progress fixes</p>
         <p>New Features:</p>
         <ul>
           <li>HPGL: export vector jobs as .hpgl, .plt or .hgl through
@@ -127,9 +128,9 @@
           <li>Depth map: Enhance Relief defaults to off, and the
           Invert subtitle now says it reverses light and dark values
           in the generated depth map</li>
-          <li>Dependencies: raygeo 2.10.0 replaces 2.9.8. It adds the
-          HPGL encoder and brings the OctoPrint WCS and Epilog
-          monochrome raster fixes below</li>
+          <li>Dependencies: raygeo 2.10.1 replaces 2.9.8. It adds the
+          HPGL encoder and brings the OctoPrint WCS, Epilog monochrome
+          raster and contour hole fixes below</li>
         </ul>
         <p>Bug Fixes:</p>
         <ul>
@@ -147,9 +148,28 @@
           <li>UI: the saved sidebar width is applied before the
           startup project loads, and sidebar row context menus stay
           usable through activation</li>
+          <li>Add-ons: tasks that call functions or classes from an
+          add-on resolve the add-on's modules in worker processes
+          instead of failing with ModuleNotFoundError</li>
+          <li>Jobs: progress, live time estimates and completion
+          detection follow the machine-space operations that the
+          encoder and driver use, so jobs with rotary axis replacement
+          or scaled arcs keep accurate progress and time estimates
+          instead of collapsing or ending as cancelled after
+          completing</li>
           <li>MCP: the canvas preview renders offscreen instead of
           waiting for a redraw, so it works while the window is
           hidden</li>
+          <li>MCP: applying a recipe also applies its post-processing
+          settings such as the number of passes, and listing recipes
+          reports them (#1062)</li>
+          <li>MCP: undoing a deleted part restores its step targets,
+          and undoing an import also removes imported assets and
+          restores step colors</li>
+          <li>Contour: holes in concave shapes such as L-shapes,
+          hooks and curved bands are contoured again instead of
+          being silently skipped when the hole's centroid lies
+          outside of the outline (#1065, raygeo 2.10.1)</li>
         </ul>
         <p>The exporting docs describe the HPGL driver and Cut Speed
         to VS mapping, the camera docs describe the extended lens

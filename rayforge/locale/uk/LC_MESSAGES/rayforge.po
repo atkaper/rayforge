@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2026-02-23 01:17+0100\n"
 "Last-Translator: Samuel Abels <knipknap@gmail.com>\n"
 "Language-Team: Ukrainian\n"
@@ -11194,6 +11194,18 @@ msgid "Mist"
 msgstr "Туманний"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "Додати ресурс"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "Розфарбувати крок"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "Додати типовий крок"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "Імпортувати {filename}"
@@ -11334,7 +11346,7 @@ msgstr "Перемкнути крок"
 msgid "Change step color"
 msgstr "Змінити колір кроку"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "Змінити цілі кроку"
 

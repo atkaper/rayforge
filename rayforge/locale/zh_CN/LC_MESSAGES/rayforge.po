@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Rayforge\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:28+0100\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2025-07-13 11:49+0200\n"
 "Last-Translator: Samuel Abels <knipknap@gmail.com>\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -10808,6 +10808,18 @@ msgid "Mist"
 msgstr "雾化"
 
 #: rayforge/doceditor/file_cmd.py
+msgid "Add asset"
+msgstr "添加资产"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Color step"
+msgstr "给步骤上色"
+
+#: rayforge/doceditor/file_cmd.py
+msgid "Add default step"
+msgstr "添加默认步骤"
+
+#: rayforge/doceditor/file_cmd.py
 #, python-brace-format
 msgid "Import {filename}"
 msgstr "导入 {filename}"
@@ -10941,7 +10953,7 @@ msgstr "切换步骤"
 msgid "Change step color"
 msgstr "更改步骤颜色"
 
-#: rayforge/doceditor/step_cmd.py
+#: rayforge/doceditor/step_cmd.py rayforge/doceditor/edit_cmd.py
 msgid "Change step targets"
 msgstr "更改步骤目标"
 
