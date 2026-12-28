@@ -21,7 +21,7 @@ ADDON_NAME = "raycloud"
 #: editing the file.
 SERVER_URL_ENV = "RAYFORGE_CLOUD_URL"
 
-DEFAULT_SERVER_URL = "https://ai.stackchimp.cc"
+DEFAULT_SERVER_URL = "https://cloud.rayforge.org"
 
 #: The store product a licence key is bought for. The server maps this
 #: to a tier, so it must match the server's configuration.

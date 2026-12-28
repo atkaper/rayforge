@@ -25,6 +25,6 @@ Rayforge Cloud 将 Rayforge 连接到托管服务。该插件是一个通用连�
 
 ## 服务器
 
-默认情况下，插件使用位于 `https://ai.stackchimp.cc` 的 Rayforge Cloud
+默认情况下，插件使用位于 `https://cloud.rayforge.org` 的 Rayforge Cloud
 服务器。可以通过 `RAYFORGE_CLOUD_URL` 环境变量或修改服务器的 base URL
 来配置自托管实例。
