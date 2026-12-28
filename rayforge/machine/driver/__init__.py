@@ -40,9 +40,7 @@ def isdriver(obj):
 
 
 drivers = [
-    cast(type[Driver], obj)
-    for obj in list(locals().values())
-    if isdriver(obj) and getattr(obj, "available", True)
+    cast(type[Driver], obj) for obj in list(locals().values()) if isdriver(obj)
 ]
 
 driver_by_classname = {o.__name__: o for o in drivers}

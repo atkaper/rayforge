@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 1.15.0-beta7
 
+### Added
+
+- HPGL: export vector jobs as `.hpgl`, `.plt` or `.hgl` through the new **HPGL plotter/cutter**
+  driver, with per-tool force settings and a `Maximum VS` calibration that maps each step's Cut
+  Speed to HPGL `VS` (#1038, raygeo 2.10.0)
+
+### Changed
+
+- Dependencies: raygeo 2.10.0 replaces 2.9.8, adding the HPGL encoder and fixing OctoPrint WCS
+  dialect handling and Epilog monochrome raster output
+
 ### Fixed
 
 - Windows: the release executable and installer build is restored on

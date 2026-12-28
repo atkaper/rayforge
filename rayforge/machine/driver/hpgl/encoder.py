@@ -8,10 +8,9 @@ package: the pipeline only asks the driver for an encoder spec.
 """
 
 import json
-from gettext import gettext as _
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from raygeo.ops import convert as raygeo_convert
+from raygeo.ops.convert import HpglSpec
 
 if TYPE_CHECKING:
     from ....core.doc import Doc
@@ -92,9 +91,6 @@ def build_hpgl_context(machine: "Machine", doc: "Doc", ops=None) -> dict:
     }
 
 
-def build_hpgl_spec(machine: "Machine", doc: "Doc", ops=None) -> Any:
+def build_hpgl_spec(machine: "Machine", doc: "Doc", ops=None) -> HpglSpec:
     """Build the HPGL encoder spec for a job on *machine*."""
-    spec_cls = getattr(raygeo_convert, "HpglSpec", None)
-    if spec_cls is None:
-        raise RuntimeError(_("HPGL export requires a newer raygeo release"))
-    return spec_cls(json.dumps(build_hpgl_context(machine, doc, ops)))
+    return HpglSpec(json.dumps(build_hpgl_context(machine, doc, ops)))

@@ -5,7 +5,7 @@ import json
 
 import pytest
 from raygeo.ops import Ops
-from raygeo.ops import convert as raygeo_convert
+from raygeo.ops.convert import HpglSpec
 
 from rayforge.core.doc import Doc
 from rayforge.machine.driver import find_driver_cls
@@ -15,13 +15,6 @@ from rayforge.machine.driver.hpgl.encoder import (
     build_hpgl_spec,
 )
 from rayforge.machine.models.laser import LaserHead
-
-HpglSpec = getattr(raygeo_convert, "HpglSpec", None)
-
-pytestmark = pytest.mark.skipif(
-    HpglSpec is None,
-    reason="requires a raygeo release with HpglSpec",
-)
 
 
 @pytest.fixture(autouse=True)
@@ -41,8 +34,6 @@ class TestHpglEncoderRouting:
 
     @pytest.mark.asyncio
     async def test_context_from_machine(self, machine, task_mgr):
-        spec_cls = HpglSpec
-        assert spec_cls is not None
         await self._setup_machine(machine, task_mgr)
 
         context = build_hpgl_context(machine, Doc())
@@ -57,7 +48,7 @@ class TestHpglEncoderRouting:
             "pen": 1,
             "force": 250,
         }
-        assert isinstance(build_hpgl_spec(machine, Doc(), Ops()), spec_cls)
+        assert isinstance(build_hpgl_spec(machine, Doc(), Ops()), HpglSpec)
         assert find_driver_cls("HpglPlotterDriver") is HpglPlotterDriver
         assert HpglPlotterDriver.uses_gcode is False
 
@@ -95,14 +86,12 @@ class TestHpglEncoderRouting:
     async def test_driver_selects_hpgl_spec_and_encodes(
         self, machine, task_mgr
     ):
-        spec_cls = HpglSpec
-        assert spec_cls is not None
         await self._setup_machine(machine, task_mgr)
 
         encoder = HpglPlotterDriver.create_native_encoder(
             machine, Doc(), Ops()
         )
-        assert isinstance(encoder.spec, spec_cls)
+        assert isinstance(encoder.spec, HpglSpec)
         context = json.loads(encoder.spec.context_json)
         assert context["default_head_uid"] == machine.get_default_head().uid
 
