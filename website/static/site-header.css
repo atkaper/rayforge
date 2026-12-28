@@ -357,8 +357,18 @@ html[data-theme='dark'] .rfh__theme .rfh__theme-icon--dark {
   }
 
   .rfh__links,
-  .rfh__theme {
+  .rfh__right .rfh__theme {
     display: none;
+  }
+
+  .rfh__drawer-header .rfh__brand {
+    flex: 1;
+    margin-right: 0;
+  }
+
+  .rfh__drawer-header .rfh__theme {
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .rfh__brand {

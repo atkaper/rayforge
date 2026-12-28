@@ -220,7 +220,7 @@ function renderDrawer(data, options) {
   const patreonLink = patreon
     ? `<li><a class="rfh__drawer-link" href="${escapeHtml(patreon.href)}" target="_blank" rel="noopener noreferrer">Become a Patron</a></li>`
     : '';
-  return `<div class="rfh__backdrop" data-rfh-close="true"></div><aside class="rfh__drawer" aria-label="Mobile navigation"><div class="rfh__drawer-header"><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brand.logo ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">` : ''}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a></div><ul class="rfh__drawer-list">${links}<li class="rfh__drawer-section">Languages</li>${localeLinks}${patreonLink}</ul></aside>`;
+  return `<div class="rfh__backdrop" data-rfh-close="true"></div><aside class="rfh__drawer" aria-label="Mobile navigation"><div class="rfh__drawer-header"><a class="rfh__brand" href="${escapeHtml(brandHref)}" data-rfh-brand="true">${brand.logo ? `<img class="rfh__logo" src="${escapeHtml(brand.logo)}" alt="Rayforge Logo" width="48" height="48">` : ''}<span class="rfh__title">${escapeHtml(brand.title || '')}</span></a>${renderThemeToggle(options)}</div><ul class="rfh__drawer-list">${links}<li class="rfh__drawer-section">Languages</li>${localeLinks}${patreonLink}</ul></aside>`;
 }
 
 export function renderHeader(data, rawOptions = {}) {
@@ -342,8 +342,7 @@ export function hydrateHeader(root, data, rawOptions = {}) {
     );
   });
 
-  const themeButton = header.querySelector('.rfh__theme');
-  if (themeButton) {
+  header.querySelectorAll('.rfh__theme').forEach((themeButton) => {
     disposers.push(
       addListener(themeButton, 'click', () => {
         if (options.onToggleTheme) {
@@ -363,7 +362,7 @@ export function hydrateHeader(root, data, rawOptions = {}) {
         updateHeader(header, data, options);
       }),
     );
-  }
+  });
 
   disposers.push(
     addListener(header, 'click', (event) => {
@@ -513,15 +512,14 @@ export function updateHeader(root, data, rawOptions = {}) {
     label.textContent = currentLocale.label;
   });
 
-  const themeButton = header.querySelector('.rfh__theme');
-  if (themeButton) {
+  header.querySelectorAll('.rfh__theme').forEach((themeButton) => {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     themeButton.setAttribute(
       'aria-label',
       `Switch between dark and light mode (currently ${dark ? 'dark' : 'light'} mode)`,
     );
     themeButton.setAttribute('title', dark ? 'dark mode' : 'light mode');
-  }
+  });
 
   const menuButton = header.querySelector('.rfh__menu-button');
   if (menuButton && !options.standalone) {
@@ -560,13 +558,22 @@ async function mountStandaloneHeader() {
       throw new Error(`HTTP ${response.status}`);
     }
     const data = await response.json();
+    try {
+      const storedTheme = window.localStorage.getItem('theme');
+      document.documentElement.setAttribute(
+        'data-theme',
+        storedTheme === 'dark' ? 'dark' : 'light',
+      );
+    } catch {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
     const options = {
       host: 'shop',
       standalone: true,
       pathname: window.location.pathname,
       locale: mount.getAttribute('data-rfh-locale') || 'en',
       localeBaseUrl: '/',
-      showThemeToggle: false,
+      showThemeToggle: true,
     };
     mount.innerHTML = renderHeader(data, options);
     mount.setAttribute('data-rfh-mounted', 'true');
