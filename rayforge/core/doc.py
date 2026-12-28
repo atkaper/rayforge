@@ -502,6 +502,30 @@ class Doc(DocItem):
         """All steps of all workflows, in run order."""
         return [step for workflow in self.workflows for step in workflow.steps]
 
+    def plan_step_colors(
+        self, *, replace_duplicates: bool = False
+    ) -> list[tuple[Step, str]]:
+        """Computes the color assignments without changing the document.
+
+        Returns ``(step, new_color)`` pairs for every step whose color
+        :meth:`color_uncolored_steps` would change, in document order.
+        """
+        used: set[str] = set()
+        updates: list[tuple[Step, str]] = []
+        for step in self.steps:
+            if not step.needs_workpieces:
+                continue
+            keep = step.color and (
+                not replace_duplicates or step.color not in used
+            )
+            if not keep:
+                color = pick_contrasting_color(used)
+                updates.append((step, color))
+                used.add(color)
+            elif step.color:
+                used.add(step.color)
+        return updates
+
     def color_uncolored_steps(self, *, replace_duplicates: bool = False):
         """Gives every step a color, telling the steps apart.
 
@@ -516,20 +540,13 @@ class Doc(DocItem):
         operation, so two layers that name the same color are not a
         choice worth preserving.
         """
-        used: set[str] = set()
-        for step in self.steps:
-            if not step.needs_workpieces:
-                continue
-            keep = step.color and (
-                not replace_duplicates or step.color not in used
-            )
-            if not keep:
-                # The setter, not a plain assignment: the tree and the
-                # canvas read this through signals, so a silent write
-                # would leave the rows showing the old color.
-                step.set_color(pick_contrasting_color(used))
-            if step.color:
-                used.add(step.color)
+        for step, color in self.plan_step_colors(
+            replace_duplicates=replace_duplicates
+        ):
+            # The setter, not a plain assignment: the tree and the
+            # canvas read this through signals, so a silent write
+            # would leave the rows showing the old color.
+            step.set_color(color)
 
     def workflows_in(
         self, setup_uids: Iterable[str] | None = None

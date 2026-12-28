@@ -974,6 +974,33 @@ class TestFinalizeImportOnMainThread:
 
         assert [step.typelabel for step in workflow.steps] == ["Contour"]
 
+    def test_undo_finalize_import_removes_assets_and_restores_colors(
+        self, file_cmd, sample_payload
+    ):
+        """Undoing an import also restores assets and step colors."""
+        doc = file_cmd._editor.doc
+        before_assets = set(doc.assets)
+        workflow = doc.workflows[0]
+        step1 = Step(typelabel="Contour", name="One")
+        step1.color = "#ff0000"
+        step2 = Step(typelabel="Contour", name="Two")
+        step2.color = "#ff0000"
+        workflow.add_step(step1)
+        workflow.add_step(step2)
+
+        file_cmd._finalize_import_on_main_thread(
+            sample_payload, Path("test.svg"), None
+        )
+
+        assert set(doc.assets) > before_assets
+        assert step2.color != "#ff0000"
+
+        file_cmd._editor.history_manager.undo()
+
+        assert set(doc.assets) == before_assets
+        assert doc.content_items == []
+        assert (step1.color, step2.color) == ("#ff0000", "#ff0000")
+
 
 class TestPreviewResult:
     """Tests for PreviewResult dataclass."""

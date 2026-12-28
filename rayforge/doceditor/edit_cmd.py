@@ -301,7 +301,15 @@ class EditCmd:
                 uid for uid in step.target_uids if uid not in removed_uids
             ]
             if remaining != step.target_uids:
-                step.set_target_uids(remaining)
+                self._editor.history_manager.execute(
+                    ChangePropertyCommand(
+                        target=step,
+                        property_name="target_uids",
+                        new_value=remaining,
+                        setter_method_name="set_target_uids",
+                        name=_("Change step targets"),
+                    )
+                )
 
     def rename_item(self, item: DocItem, new_name: str):
         """Renames a document item with an undoable command."""

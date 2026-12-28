@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   redraw, so it works while the window is hidden
 - MCP: applying a recipe also applies its post-processing settings such
   as the number of passes, and listing recipes reports them (#1062)
+- MCP: undoing a deleted part restores its step targets, and undoing
+  an import also removes imported assets and restores step colors
 
 ### Documentation
 

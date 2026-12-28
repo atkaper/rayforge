@@ -15,6 +15,7 @@ from rayforge.context import get_context
 from rayforge.core.group import Group
 from rayforge.core.recipe import Recipe
 from rayforge.core.recipe_manager import RecipeManager
+from rayforge.core.step import Step
 from rayforge.core.workpiece import WorkPiece
 from rayforge.doceditor.editor import DocEditor
 from rayforge.machine.models.machine import Laser, Machine
@@ -407,6 +408,59 @@ async def test_delete_items_is_undoable(tool_context):
 
     await tool_context.undo({})
     assert part in tool_context.doc.content_items
+
+
+@pytest.mark.asyncio
+async def test_delete_items_undo_restores_step_targets(tool_context):
+    part = WorkPiece(name="Square")
+    tool_context.doc.add_child(part)
+    workflow = tool_context.doc.workflows[0]
+    added = await tool_context.add_step(
+        {
+            "workflow_uid": workflow.uid,
+            "type": "ContourStep",
+            "target_uids": [part.uid],
+        }
+    )
+    step = tool_context._find_step(added["uid"])
+
+    await tool_context.delete_items({"uids": [part.uid]})
+
+    assert step.target_uids == []
+
+    await tool_context.undo({})
+    assert part in tool_context.doc.content_items
+    assert step.target_uids == [part.uid]
+
+
+@pytest.mark.asyncio
+async def test_import_file_undo_restores_assets_and_step_colors(tool_context):
+    doc = tool_context.doc
+    before_assets = set(doc.assets)
+    workflow = doc.workflows[0]
+    step1 = Step(typelabel="Contour", name="One")
+    step1.color = "#ff0000"
+    step2 = Step(typelabel="Contour", name="Two")
+    step2.color = "#ff0000"
+    workflow.add_step(step1)
+    workflow.add_step(step2)
+
+    await tool_context.import_file(
+        {
+            "path": str(ASSET_DIR / "10x10_square.svg"),
+            "mode": "vector",
+            "workflow_uid": workflow.uid,
+        }
+    )
+
+    assert set(doc.assets) > before_assets
+    assert step2.color != "#ff0000"
+
+    await tool_context.undo({})
+
+    assert set(doc.assets) == before_assets
+    assert doc.content_items == []
+    assert (step1.color, step2.color) == ("#ff0000", "#ff0000")
 
 
 @pytest.mark.asyncio
