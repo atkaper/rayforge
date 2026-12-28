@@ -6,9 +6,9 @@ description:
 
 # Carte de profondeur
 
-Le service Carte de profondeur transforme une photographie en carte de hauteur en niveaux de gris,
-gravable avec une puissance laser variable. Les zones claires et sombres du résultat déterminent la
-profondeur de gravure dans le matériau.
+Le service Carte de profondeur transforme une photographie en carte de hauteur en niveaux de gris.
+La gravure est une étape distincte ; l'opération de gravure sélectionnée décide comment les valeurs
+de luminosité de la carte sont appliquées.
 
 ![La boîte de dialogue Générer une carte de profondeur](/screenshots/addon-cloud-depthmap.webp)
 
@@ -37,7 +37,7 @@ d'elle en une seule étape d'annulation.
 
 - **Améliorer le relief** fait ressortir les détails de surface. Désactivez-le pour conserver la
   plage de profondeur du modèle, plus plate mais strictement fidèle.
-- **Inverser** fait des zones claires les coupes les plus profondes.
+- **Inverser** inverse les valeurs claires et sombres de la carte de profondeur générée.
 - **Force de l'amélioration** contrôle l'amplitude du relief. Les valeurs élevées accentuent aussi
   le bruit.
 - **Résolution** est le nombre de pixels utilisés par le modèle. Les valeurs élevées conservent plus

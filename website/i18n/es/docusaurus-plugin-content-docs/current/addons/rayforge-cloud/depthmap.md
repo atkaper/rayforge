@@ -6,9 +6,9 @@ description:
 
 # Depthmap
 
-El servicio Depthmap convierte una fotografía en un mapa de altura en escala de grises que se puede
-grabar con potencia láser variable. Las zonas claras y oscuras del resultado controlan la
-profundidad del grabado en el material.
+El servicio Depthmap convierte una fotografía en un mapa de altura en escala de grises. El grabado
+es un paso separado; la operación de grabado seleccionada decide cómo se aplican los valores de
+brillo del mapa.
 
 ![El diálogo Generar mapa de profundidad](/screenshots/addon-cloud-depthmap.webp)
 
@@ -37,7 +37,7 @@ un solo paso de deshacer.
 
 - **Realzar relieve** resalta los detalles de la superficie. Desactívalo para conservar el rango de
   profundidad propio del modelo, que es más plano pero estrictamente fiel.
-- **Invertir** hace que las zonas claras sean los cortes más profundos.
+- **Invertir** invierte los valores claros y oscuros del mapa de profundidad generado.
 - **Intensidad del realce** controla cuánto se eleva el relieve. Los valores altos también elevan
   más el ruido.
 - **Resolución** es el número de píxeles con el que trabaja el modelo. Los valores altos conservan

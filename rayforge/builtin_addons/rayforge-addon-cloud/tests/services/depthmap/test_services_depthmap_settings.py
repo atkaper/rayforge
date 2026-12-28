@@ -17,6 +17,11 @@ def test_process_res_is_clamped_to_the_supported_range():
     assert high.process_res == MAX_PROCESS_RES
 
 
+def test_defaults_leave_enhance_off():
+    assert DepthMapSettings().enhance is False
+    assert DepthMapSettings.from_params({}).enhance is False
+
+
 def test_params_override_the_defaults():
     settings = DepthMapSettings.from_params(
         {

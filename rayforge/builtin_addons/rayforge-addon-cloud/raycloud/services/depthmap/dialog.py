@@ -207,7 +207,9 @@ class DepthMapDialog(PatchedDialogWindow):
 
         self._invert_row = Adw.SwitchRow(
             title=_("Invert"),
-            subtitle=_("Bright areas become the deepest cuts."),
+            subtitle=_(
+                "Reverses light and dark values in the generated depth map."
+            ),
             active=self._settings.invert,
         )
         group.add(self._invert_row)

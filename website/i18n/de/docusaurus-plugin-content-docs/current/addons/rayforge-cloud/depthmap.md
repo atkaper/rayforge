@@ -5,9 +5,9 @@ description:
 
 # Depthmap
 
-Der Depthmap-Dienst verwandelt ein Foto in eine Graustufen-Höhenkarte, die mit variabler
-Laserleistung graviert werden kann. Helle und dunkle Bereiche des Ergebnisses steuern, wie tief das
-Material graviert wird.
+Der Depthmap-Dienst verwandelt ein Foto in eine Graustufen-Höhenkarte. Die Gravur ist ein separater
+Schritt; der ausgewählte Gravurvorgang entscheidet, wie die Helligkeitswerte der Karte angewendet
+werden.
 
 ![Der Dialog „Tiefenkarte erzeugen“](/screenshots/addon-cloud-depthmap.webp)
 
@@ -36,7 +36,7 @@ in einem Undo-Schritt daneben platziert.
 
 - **Relief verstärken** hebt Oberflächendetails hervor. Schalte es aus, um den ursprünglichen
   Tiefenbereich des Modells zu behalten; das ist flacher, aber streng originalgetreu.
-- **Invertieren** macht helle Bereiche zu den tiefsten Schnitten.
+- **Invertieren** kehrt helle und dunkle Werte in der erzeugten Tiefenkarte um.
 - **Verstärkungsstärke** steuert, wie viel Relief angehoben wird. Höhere Werte heben auch mehr
   Rauschen an.
 - **Auflösung** ist die Pixelzahl, mit der das Modell arbeitet. Höhere Werte erhalten feinere
