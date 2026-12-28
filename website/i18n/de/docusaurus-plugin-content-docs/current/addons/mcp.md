@@ -67,7 +67,7 @@ RAYFORGE_MCP_PORT=9999 rayforge
 | `list_step_types`              | Die Operationstypen auflisten, die ein Schritt verwenden kann                                                        |
 | `add_step`, `remove_step`      | Operationen in einem Workflow hinzufügen und entfernen                                                               |
 | `describe_step`, `set_step`    | Schritteinstellungen wie Leistung, Geschwindigkeit, Ziele und Durchgänge lesen und ändern                            |
-| `list_recipes`, `apply_recipe` | Die gespeicherten Materialrezepte lesen und eines auf einen Schritt anwenden                                         |
+| `list_recipes`, `apply_recipe` | Die gespeicherten Materialrezepte mit Einstellungen und Nachbearbeitung lesen und eines auf einen Schritt anwenden   |
 | `preview`                      | Die Zeichenfläche als PNG rendern                                                                                    |
 | `save_project`                 | Das Dokument als `.ryp`-Projekt speichern                                                                            |
 | `undo`, `redo`                 | Durch die Dokumenthistorie gehen                                                                                     |

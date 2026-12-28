@@ -93,6 +93,54 @@ class Recipe:
             if name in allowed
         }
 
+    def get_applied_transformers(self) -> list[dict[str, Any]]:
+        """Copies of the recipe's applied post-processing entries.
+
+        Entries without an explicit ``recipe_apply`` count as applied.
+        The internal ``recipe_apply`` flag is omitted from the copies.
+        """
+        applied: list[dict[str, Any]] = []
+        for entry in self.transformer_dicts or []:
+            if not entry.get("name") or not entry.get("recipe_apply", True):
+                continue
+            applied.append(
+                {
+                    key: value
+                    for key, value in entry.items()
+                    if key != "recipe_apply"
+                }
+            )
+        return applied
+
+    def get_step_transformer_updates(
+        self, step: "Step"
+    ) -> list[tuple[dict[str, Any], str, Any]]:
+        """The transformer dict updates applying this recipe produces.
+
+        Each tuple is ``(step_transformer_dict, key, value)``. Only
+        applied recipe entries whose transformer the step carries are
+        considered, and only param keys the step's dict already declares
+        are returned. Recipe files are user-provided, so they must never
+        be able to introduce keys of their own.
+        """
+        step_dicts = Step._dedupe_transformer_dicts_by_name(
+            list(step.per_step_transformers_dicts)
+            + list(step.per_workpiece_transformers_dicts)
+        )
+        updates: list[tuple[dict[str, Any], str, Any]] = []
+        for recipe_dict in self.get_applied_transformers():
+            name = recipe_dict.get("name")
+            if not name:
+                continue
+            step_dict = step_dicts.get(name)
+            if step_dict is None:
+                continue
+            for key, value in recipe_dict.items():
+                if key == "name" or key not in step_dict:
+                    continue
+                updates.append((step_dict, key, value))
+        return updates
+
     def matches_step_settings(
         self,
         step: "Step",
