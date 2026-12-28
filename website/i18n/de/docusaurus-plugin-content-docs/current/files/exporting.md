@@ -3,6 +3,7 @@
 Rayforge unterstützt mehrere Exportoptionen für verschiedene Zwecke:
 
 - **G-Code** - Maschinensteuerungsausgabe zum Ausführen von Aufträgen
+- **HPGL** - Vektorausgabe für Stiftplotter und Schneideplotter
 - **Objekt-Export** - Einzelne Werkstücke in Vektorformate exportieren
 - **Dokument-Export** - Alle Werkstücke als einzelne Datei exportieren
 
@@ -121,6 +122,34 @@ rayforge --export ausgabe.gcode eingabe.svg
 Generierter G-Code enthält alles genau so, wie es an die Maschine gesendet würde. Das genaue Format,
 die Befehle, numerische Präzision usw. hängen von den Einstellungen der aktuell ausgewählten
 Maschine und ihres G-Code-Dialekts ab.
+
+---
+
+## HPGL exportieren
+
+Für Stiftplotter und Schneideplotter, die HPGL unterstützen, wähle einen
+**HPGL-Plotter/Schneideplotter**-Maschinentreiber und dann **Datei → G-Code exportieren...**
+(Strg+E). Der Speichern-Dialog verwendet standardmäßig `.hpgl` und akzeptiert auch `.plt` und
+`.hgl`.
+
+Rayforge gibt Vektor-HPGL mit absoluten `PA`-Bewegungen, modalem `PU`/`PD`-Stiftstatus,
+Werkzeug-/Stiftauswahl und optionalen Kraft-/Geschwindigkeitsbefehlen aus. Kraft wird pro Werkzeug
+in den HPGL-Treibereinstellungen konfiguriert. Die Schnittgeschwindigkeit jedes Schritts wird über
+die maximale Schnittgeschwindigkeit der Maschine und die Treibereinstellung Maximum VS auf HPGL `VS`
+abgebildet; die Fahrgeschwindigkeit ist nicht separat steuerbar. Die Standardkalibrierung (maximale
+Schnittgeschwindigkeit 1000 mm/min, Maximum VS 10) gibt bei 500 mm/min `VS5` aus.
+
+- Werkzeug 0: Stift 1, `FS250`
+- Werkzeug 1: Stift 2, `FS350`
+
+Nur Vektoraufträge werden unterstützt; Raster-/Scanline-Operationen werden mit einem Fehler
+abgelehnt. Rayforge schreibt nicht direkt auf `/dev/usb/lp0` oder andere Geräteknoten und
+implementiert keine Drosselung. Gib die exportierte Datei mit dem normalen durchflussgesteuerten
+Arbeitsablauf deines Schneideplotters aus, zum Beispiel:
+
+```bash
+pv -L 1k job.hpgl | sudo tee /dev/usb/lp0 > /dev/null
+```
 
 ---
 

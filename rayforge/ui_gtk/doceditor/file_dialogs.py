@@ -93,27 +93,38 @@ def show_export_gcode_dialog(
     win: "MainWindow",
     callback: FileDialogCallback,
     initial_name: str | None = None,
+    *,
+    title: str | None = None,
+    filter_name: str | None = None,
+    patterns: tuple[str, ...] | None = None,
 ):
     """
-    Shows the save file dialog for exporting G-code.
+    Shows the save file dialog for exporting machine code.
 
     Args:
         win: The parent Gtk.Window.
         callback: The function to call with (dialog, result, user_data) upon
                   response. The window instance is passed as user_data.
         initial_name: Optional initial file name for the dialog.
+        title: Optional dialog title.
+        filter_name: Optional file-filter label.
+        patterns: Optional file-name patterns instead of the G-code MIME type.
     """
     initial_name = initial_name or "output.gcode"
     dialog = Gtk.FileDialog.new()
-    dialog.set_title(_("Save G-code File"))
+    dialog.set_title(title or _("Save G-code File"))
 
     dialog.set_initial_name(initial_name)
 
     # Create a Gio.ListModel for the filters
     filter_list = Gio.ListStore.new(Gtk.FileFilter)
     gcode_filter = Gtk.FileFilter()
-    gcode_filter.set_name(_("G-code files"))
-    gcode_filter.add_mime_type("text/x.gcode")
+    gcode_filter.set_name(filter_name or _("G-code files"))
+    if patterns:
+        for pattern in patterns:
+            gcode_filter.add_pattern(pattern)
+    else:
+        gcode_filter.add_mime_type("text/x.gcode")
     filter_list.append(gcode_filter)
 
     # Set the filters for the dialog
