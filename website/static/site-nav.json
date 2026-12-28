@@ -10,6 +10,7 @@
       "href": "/shop/",
       "absolute": true,
       "shop": true,
+      "feature": "shopMenu",
       "labels": {
         "en": "Shop",
         "pt-BR": "Loja",

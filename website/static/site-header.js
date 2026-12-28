@@ -269,6 +269,7 @@ function renderAnchor(item, options, baseClass) {
     `data-rfh-href="${escapeHtml(item.href || '')}"`,
     active ? 'aria-current="page"' : '',
     item.shop ? 'data-rfh-shop="true"' : '',
+    item.feature ? `data-rfh-feature="${escapeHtml(item.feature)}"` : '',
     item.external ? 'target="_blank" rel="noopener noreferrer"' : '',
   ]
     .filter(Boolean)
@@ -327,7 +328,10 @@ function renderDrawer(data, options) {
   const locales = localesFor(data, options);
   const currentLocale = localeFor(options.locale, data, options);
   const links = [...left, ...right]
-    .map((item) => `<li>${renderAnchor(item, options, 'rfh__drawer-link')}</li>`)
+    .map(
+      (item) =>
+        `<li${item.feature ? ` data-rfh-feature="${escapeHtml(item.feature)}"` : ''}>${renderAnchor(item, options, 'rfh__drawer-link')}</li>`,
+    )
     .join('');
   const localeLinks = locales
     .map((locale) => {
@@ -710,6 +714,61 @@ function ensureStylesheet() {
   document.head.appendChild(link);
 }
 
+function featureAttributeName(name) {
+  return (
+    'data-rayforge-feature-' +
+    name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
+  );
+}
+
+function applyFeatureFlags(flags) {
+  if (typeof document === 'undefined' || !document.documentElement) {
+    return;
+  }
+  const values =
+    flags ||
+    (typeof window !== 'undefined' ? window.RAYFORGE_FEATURE_FLAGS : null) ||
+    {};
+  ['shopMenu'].forEach((name) => {
+    document.documentElement.setAttribute(
+      featureAttributeName(name),
+      values[name] === false ? 'false' : 'true',
+    );
+  });
+}
+
+function loadFeatureFlags() {
+  if (typeof window === 'undefined') {
+    return Promise.resolve({});
+  }
+  if (window.RAYFORGE_FEATURE_FLAGS) {
+    return Promise.resolve(window.RAYFORGE_FEATURE_FLAGS);
+  }
+  return new Promise((resolve) => {
+    const existing = document.querySelector('script[data-rfh-feature-flags]');
+    if (existing) {
+      existing.addEventListener(
+        'load',
+        () => resolve(window.RAYFORGE_FEATURE_FLAGS || {}),
+        { once: true },
+      );
+      existing.addEventListener('error', () => resolve({}), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = '/feature-flags/flags.js';
+    script.async = true;
+    script.dataset.rfhFeatureFlags = 'true';
+    script.addEventListener(
+      'load',
+      () => resolve(window.RAYFORGE_FEATURE_FLAGS || {}),
+      { once: true },
+    );
+    script.addEventListener('error', () => resolve({}), { once: true });
+    document.head.appendChild(script);
+  });
+}
+
 async function mountStandaloneHeader() {
   if (typeof document === 'undefined') {
     return;
@@ -720,12 +779,14 @@ async function mountStandaloneHeader() {
   }
   const dataUrl = mount.getAttribute('data-rfh-mount') || '/site-nav.json';
   ensureStylesheet();
+  const flagsPromise = loadFeatureFlags();
   try {
     const response = await fetch(dataUrl, { credentials: 'same-origin' });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
     const data = await response.json();
+    applyFeatureFlags(await flagsPromise);
     if (!document.documentElement.getAttribute('data-theme')) {
       try {
         const storedTheme = window.localStorage.getItem('theme');

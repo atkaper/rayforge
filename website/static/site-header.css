@@ -7,6 +7,10 @@
  * stylesheet into its bundle and renders the shared header component, and the
  * shop loads /site-header.css together with /site-header.js from the website.
  */
+html[data-rayforge-feature-shop-menu='false'] [data-rfh-feature='shopMenu'] {
+  display: none !important;
+}
+
 header.rfh {
   --rfh-bg: rgba(255, 255, 255, 0.95);
   --rfh-color: #2d3436;

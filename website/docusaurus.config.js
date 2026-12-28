@@ -16,6 +16,10 @@ const navbarItem = (item, position) => {
     entry.shop = true;
   }
 
+  if (item.feature) {
+    entry.feature = item.feature;
+  }
+
   if (item.external || item.absolute) {
     entry.href = item.href;
 
@@ -158,6 +162,20 @@ module.exports = {
   ],
 
   headTags: [
+    // Load runtime feature flags before first paint so a deployment can hide
+    // navigation items without rebuilding the site.
+    {
+      tagName: 'script',
+      attributes: {
+        src: '/feature-flags/flags.js',
+      },
+    },
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "(function(){var f=window.RAYFORGE_FEATURE_FLAGS||{};var r=document.documentElement;['shopMenu'].forEach(function(n){var a='data-rayforge-feature-'+n.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();});r.setAttribute(a,f[n]===false?'false':'true');});})();",
+    },
     // Apply the stored color theme before first paint, avoiding a light flash
     // for dark-mode visitors while the rest of the page hydrates.
     {
