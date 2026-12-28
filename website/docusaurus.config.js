@@ -13,6 +13,13 @@ const navbarItem = (item, position) => {
 
   if (item.external || item.absolute) {
     entry.href = item.href;
+
+    // Keep app routes like /shop/ unprefixed on localized pages (the shop
+    // has one path, not /fr/shop/).
+    if (item.absolute) {
+      entry.prependBaseUrlToHref = false;
+      entry.autoAddBaseUrl = false;
+    }
   } else {
     entry.to = item.href;
   }
