@@ -54,6 +54,7 @@ function normalizeOptions(options = {}) {
     localeBaseUrl,
     locale: options.locale || 'en',
     defaultLocale: options.defaultLocale || 'en',
+    shopLocale: options.shopLocale || null,
     availableLocales,
     pathname: options.pathname || '/',
     search: options.search || '',
@@ -87,7 +88,8 @@ function resolveItemHref(item, options) {
       options.locale !== options.defaultLocale
     ) {
       const separator = href.includes('?') ? '&' : '?';
-      const shopLocale = options.locale.replace(/-/g, '_');
+      const shopLocale =
+        options.shopLocale || options.locale.replace(/-/g, '_');
       return `${href}${separator}locale=${encodeURIComponent(shopLocale)}`;
     }
     return href;
@@ -109,6 +111,23 @@ function resolveBrandHref(href, options) {
 
 function normalizeLocaleCode(code) {
   return String(code || '').replace(/-/g, '_').toLowerCase();
+}
+
+function localeShopCode(locale) {
+  if (locale && locale.shop) {
+    return locale.shop;
+  }
+  return String((locale && locale.code) || '').replace(/-/g, '_');
+}
+
+function findLocaleEntry(code, data) {
+  const locales = Array.isArray(data && data.locales) ? data.locales : [];
+  const target = normalizeLocaleCode(code);
+  return locales.find(
+    (locale) =>
+      normalizeLocaleCode(locale.code) === target ||
+      normalizeLocaleCode(localeShopCode(locale)) === target,
+  );
 }
 
 export function localizedItemLabel(item, locale) {
@@ -143,8 +162,11 @@ function uiText(data, key, locale, fallback) {
   return fallback;
 }
 
-function rememberLocale(code) {
-  const normalized = normalizeLocaleCode(code);
+function rememberLocale(code, data) {
+  const entry = data ? findLocaleEntry(code, data) : null;
+  const normalized = normalizeLocaleCode(
+    entry ? localeShopCode(entry) : code,
+  );
   if (!normalized) {
     return;
   }
@@ -163,8 +185,10 @@ function localesFor(data, options) {
   const available = new Set(
     options.availableLocales.map((code) => normalizeLocaleCode(code)),
   );
-  return locales.filter((locale) =>
-    available.has(normalizeLocaleCode(locale.code)),
+  return locales.filter(
+    (locale) =>
+      available.has(normalizeLocaleCode(locale.code)) ||
+      available.has(normalizeLocaleCode(localeShopCode(locale))),
   );
 }
 
@@ -172,7 +196,11 @@ function localeFor(code, data, options = { availableLocales: null }) {
   const locales = localesFor(data, options);
   const target = normalizeLocaleCode(code);
   return (
-    locales.find((locale) => normalizeLocaleCode(locale.code) === target) ||
+    locales.find(
+      (locale) =>
+        normalizeLocaleCode(locale.code) === target ||
+        normalizeLocaleCode(localeShopCode(locale)) === target,
+    ) ||
     locales[0] || { code: 'en', label: 'English', href: '/' }
   );
 }
@@ -182,7 +210,7 @@ function localizedLocaleHref(locale, options) {
     // Bagisto selects its storefront locale from ?locale=<code> on the current
     // URL and remembers it in the session, so switching stays on the page.
     const params = new URLSearchParams(options.search || '');
-    params.set('locale', String(locale.code || '').replace(/-/g, '_'));
+    params.set('locale', localeShopCode(locale));
     const query = params.toString();
     return `${options.pathname || '/'}${query ? `?${query}` : ''}${options.hash || ''}`;
   }
@@ -385,11 +413,11 @@ export function hydrateHeader(root, data, rawOptions = {}) {
       ? root
       : header.parentElement || header;
 
-  rememberLocale(options.locale);
+  rememberLocale(options.locale, data);
   scope.querySelectorAll('[data-rfh-locale]').forEach((link) => {
     disposers.push(
       addListener(link, 'click', () =>
-        rememberLocale(link.getAttribute('data-rfh-locale')),
+        rememberLocale(link.getAttribute('data-rfh-locale'), data),
       ),
     );
   });
@@ -709,23 +737,20 @@ async function mountStandaloneHeader() {
         document.documentElement.setAttribute('data-theme', 'light');
       }
     }
-    const locale = mount.getAttribute('data-rfh-locale') || 'en';
+    const requestedLocale = mount.getAttribute('data-rfh-locale') || 'en';
     const availableLocales = (mount.getAttribute('data-rfh-locales') || '')
       .split(',')
       .map((code) => code.trim())
       .filter(Boolean);
     const siteLocale =
-      (data.locales || []).find(
-        (entry) =>
-          normalizeLocaleCode(entry.code) === normalizeLocaleCode(locale),
-      ) || (data.locales || [])[0];
+      findLocaleEntry(requestedLocale, data) || (data.locales || [])[0];
     const options = {
       host: 'shop',
       standalone: true,
       pathname: window.location.pathname,
       search: window.location.search,
       hash: window.location.hash,
-      locale,
+      locale: siteLocale?.code || requestedLocale,
       localeBaseUrl: siteLocale?.href || '/',
       availableLocales,
       defaultLocale: data.locales?.[0]?.code || 'en',

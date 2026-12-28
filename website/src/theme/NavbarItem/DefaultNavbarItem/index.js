@@ -22,9 +22,11 @@ export default function NavbarItemWrapper(props) {
     let href = props.href || '/shop/';
     if (i18n.currentLocale && i18n.currentLocale !== i18n.defaultLocale) {
       const separator = href.includes('?') ? '&' : '?';
-      href = `${href}${separator}locale=${encodeURIComponent(
-        i18n.currentLocale.replace(/-/g, '_'),
-      )}`;
+      const shopLocale =
+        (siteNav.locales || []).find(
+          (entry) => entry.code === i18n.currentLocale,
+        )?.shop || i18n.currentLocale.replace(/-/g, '_');
+      href = `${href}${separator}locale=${encodeURIComponent(shopLocale)}`;
     }
     if (props.mobile) {
       return (

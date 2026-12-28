@@ -6,6 +6,22 @@
   },
   "left": [
     {
+      "label": "Shop",
+      "href": "/shop/",
+      "absolute": true,
+      "shop": true,
+      "labels": {
+        "en": "Shop",
+        "pt-BR": "Loja",
+        "es": "Tienda",
+        "fr": "Boutique",
+        "hi": "शॉप",
+        "de": "Shop",
+        "zh-CN": "商店",
+        "uk": "Магазин"
+      }
+    },
+    {
       "label": "Documentation",
       "href": "/docs/getting-started/installation",
       "labels": {
@@ -88,22 +104,6 @@
         "zh-CN": "博客",
         "uk": "Блог"
       }
-    },
-    {
-      "label": "Shop",
-      "href": "/shop/",
-      "absolute": true,
-      "shop": true,
-      "labels": {
-        "en": "Shop",
-        "pt-BR": "Loja",
-        "es": "Tienda",
-        "fr": "Boutique",
-        "hi": "शॉप",
-        "de": "Shop",
-        "zh-CN": "商店",
-        "uk": "Магазин"
-      }
     }
   ],
   "right": [
@@ -137,42 +137,50 @@
     {
       "code": "en",
       "label": "English",
-      "href": "/"
+      "href": "/",
+      "shop": "en"
     },
     {
       "code": "pt-BR",
       "label": "Português (Brasil)",
-      "href": "/pt-BR/"
+      "href": "/pt-BR/",
+      "shop": "pt_BR"
     },
     {
       "code": "es",
       "label": "Español",
-      "href": "/es/"
+      "href": "/es/",
+      "shop": "es"
     },
     {
       "code": "fr",
       "label": "Français",
-      "href": "/fr/"
+      "href": "/fr/",
+      "shop": "fr"
     },
     {
       "code": "hi",
       "label": "हिन्दी",
-      "href": "/hi/"
+      "href": "/hi/",
+      "shop": "hi_IN"
     },
     {
       "code": "de",
       "label": "Deutsch",
-      "href": "/de/"
+      "href": "/de/",
+      "shop": "de"
     },
     {
       "code": "zh-CN",
       "label": "中文（中国）",
-      "href": "/zh-CN/"
+      "href": "/zh-CN/",
+      "shop": "zh_CN"
     },
     {
       "code": "uk",
       "label": "Українська",
-      "href": "/uk/"
+      "href": "/uk/",
+      "shop": "uk"
     }
   ],
   "ui": {
