@@ -161,9 +161,9 @@ module.exports = {
     // website without rebuilding the site.
     {
       tagName: 'script',
-      attributes: {
-        src: '/feature-flags/flags.js',
-      },
+      attributes: {},
+      innerHTML:
+        "document.write('<script src=\"/feature-flags/flags.js?t=' + Math.floor(Date.now() / 300000) + '\"><\\/script>');",
     },
     {
       tagName: 'script',
