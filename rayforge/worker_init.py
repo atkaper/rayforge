@@ -4,6 +4,8 @@ import os
 import sys
 from pathlib import Path
 
+from rayforge.core.addon_mgr.module_finder import install_addon_finder
+
 logger = logging.getLogger(__name__)
 
 
@@ -11,13 +13,21 @@ def initialize_worker(shared_state=None):
     """
     Sets up minimal environment required for a worker subprocess.
 
-    Installs a fallback gettext translator and platform-specific
-    dynamic library paths for PyInstaller bundles.
+    Installs a fallback gettext translator, the addon module finder,
+    and platform-specific dynamic library paths for PyInstaller bundles.
     """
     # Install a fallback gettext translator. This ensures the '_'
     # function exists during the module import phase.
     if not hasattr(builtins, "_"):
         builtins._ = lambda s: s  # type: ignore[attr-defined]
+
+    from rayforge.config import (
+        ADDONS_DIR,
+        BUILTIN_ADDONS_DIR,
+        PRIVATE_ADDONS_DIR,
+    )
+
+    install_addon_finder([BUILTIN_ADDONS_DIR, PRIVATE_ADDONS_DIR, ADDONS_DIR])
 
     if hasattr(sys, "_MEIPASS") and sys.platform == "darwin":
         # macOS PyInstaller bundles require specific environment variables
