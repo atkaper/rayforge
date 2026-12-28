@@ -1,9 +1,12 @@
 import React from 'react';
 import DefaultNavbarItem from '@theme-original/NavbarItem/DefaultNavbarItem';
 import {translate} from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import styles from './styles.module.css';
 
 export default function NavbarItemWrapper(props) {
+  const {i18n} = useDocusaurusContext();
+
   if (props.type === 'localeDropdown' || props.type === 'search') {
     return <DefaultNavbarItem {...props} />;
   }
@@ -11,7 +14,13 @@ export default function NavbarItemWrapper(props) {
   // browser navigate to it; a Docusaurus Link would be handled by the
   // client-side router and show the website's 404 page instead.
   if (props.shop) {
-    const href = props.href || '/shop/';
+    let href = props.href || '/shop/';
+    if (i18n.currentLocale && i18n.currentLocale !== i18n.defaultLocale) {
+      const separator = href.includes('?') ? '&' : '?';
+      href = `${href}${separator}locale=${encodeURIComponent(
+        i18n.currentLocale.replace(/-/g, '_'),
+      )}`;
+    }
     if (props.mobile) {
       return (
         <li className="menu__list-item">
