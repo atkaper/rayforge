@@ -8,6 +8,11 @@
 window.RAYFORGE_FEATURE_FLAGS = Object.assign(
   {
     shopMenu: true,
+    umami: {
+      src: 'https://analytics.rayforge.org/script.js',
+      websiteId: '4493e023-327b-427c-980f-54a49129c732',
+      domains: 'rayforge.org',
+    },
   },
   window.RAYFORGE_FEATURE_FLAGS || {},
 );

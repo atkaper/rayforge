@@ -153,17 +153,12 @@ module.exports = {
     },
   ],
 
-  scripts: [
-    {
-      src: 'https://analytics.rayforge.org/script.js',
-      'data-website-id': '4493e023-327b-427c-980f-54a49129c732',
-      defer: true,
-    },
-  ],
+  scripts: [],
 
   headTags: [
     // Load runtime feature flags before first paint so a deployment can hide
-    // navigation items without rebuilding the site.
+    // navigation items or point analytics at an environment-specific Umami
+    // website without rebuilding the site.
     {
       tagName: 'script',
       attributes: {
@@ -174,7 +169,7 @@ module.exports = {
       tagName: 'script',
       attributes: {},
       innerHTML:
-        "(function(){var f=window.RAYFORGE_FEATURE_FLAGS||{};var r=document.documentElement;['shopMenu'].forEach(function(n){var a='data-rayforge-feature-'+n.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();});r.setAttribute(a,f[n]===false?'false':'true');});})();",
+        "(function(){var f=window.RAYFORGE_FEATURE_FLAGS||{};var r=document.documentElement;['shopMenu'].forEach(function(n){var a='data-rayforge-feature-'+n.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();});r.setAttribute(a,f[n]===false?'false':'true');});var u=f.umami;if(!u||!u.src||!u.websiteId)return;var s=document.createElement('script');s.async=true;s.src=u.src;s.setAttribute('data-website-id',u.websiteId);if(u.domains)s.setAttribute('data-domains',u.domains);document.head.appendChild(s);})();",
     },
     // Apply the stored color theme before first paint, avoiding a light flash
     // for dark-mode visitors while the rest of the page hydrates.
