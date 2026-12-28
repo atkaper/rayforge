@@ -1,3 +1,25 @@
+const siteNav = require('./src/data/siteNav.json');
+
+const navbarItem = (item, position) => {
+  if (item.type === 'localeDropdown') {
+    return { type: 'localeDropdown', position };
+  }
+
+  const entry = { label: item.label, position };
+
+  if (item.className) {
+    entry.className = item.className;
+  }
+
+  if (item.external || item.absolute) {
+    entry.href = item.href;
+  } else {
+    entry.to = item.href;
+  }
+
+  return entry;
+};
+
 module.exports = {
   title: 'Rayforge',
   tagline:
@@ -233,59 +255,14 @@ module.exports = {
       { name: 'twitter:image:alt', content: 'Rayforge - Free Open Source Laser Cutter Software' },
     ],
     navbar: {
-      title: 'Rayforge',
+      title: siteNav.brand.title,
       logo: {
         alt: 'Rayforge Logo',
-        src: 'images/icon.svg',
+        src: siteNav.brand.logo.replace(/^\//, ''),
       },
       items: [
-        {
-          type: 'doc',
-          docId: 'getting-started/installation',
-          position: 'left',
-          label: 'Documentation',
-        },
-        {
-          to: '/resources/devices',
-          label: 'Devices',
-          position: 'left',
-        },
-        {
-          type: 'docSidebar',
-          sidebarId: 'developerSidebar',
-          position: 'left',
-          label: 'Developer',
-        },
-        {
-          to: '/contributing',
-          label: 'Contributing',
-          position: 'left',
-        },
-        {
-          to: '/sponsor',
-          label: 'Sponsor',
-          position: 'left',
-        },
-        {
-          to: '/blog',
-          label: 'Blog',
-          position: 'left',
-        },
-        {
-          href: 'https://github.com/rayforge-org/rayforge/discussions',
-          label: 'Discussions',
-          position: 'right',
-          className: 'navbar__discussions',
-        },
-        {
-          type: 'localeDropdown',
-          position: 'right',
-        },
-        {
-          href: 'https://www.patreon.com/c/knipknap',
-          label: 'Patreon',
-          position: 'right',
-        },
+        ...siteNav.left.map((item) => navbarItem(item, 'left')),
+        ...siteNav.right.map((item) => navbarItem(item, 'right')),
       ],
     },
     footer: {

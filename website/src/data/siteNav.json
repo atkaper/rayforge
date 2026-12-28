@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "title": "Rayforge",
+    "href": "/",
+    "logo": "/images/icon.svg"
+  },
+  "left": [
+    {
+      "label": "Documentation",
+      "href": "/docs/getting-started/installation"
+    },
+    {
+      "label": "Devices",
+      "href": "/resources/devices"
+    },
+    {
+      "label": "Developer",
+      "href": "/docs/developer/getting-started/"
+    },
+    {
+      "label": "Contributing",
+      "href": "/contributing"
+    },
+    {
+      "label": "Sponsor",
+      "href": "/sponsor"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog"
+    },
+    {
+      "label": "Shop",
+      "href": "/shop/",
+      "absolute": true,
+      "shop": true
+    }
+  ],
+  "right": [
+    {
+      "label": "Discussions",
+      "href": "https://github.com/rayforge-org/rayforge/discussions",
+      "external": true,
+      "className": "navbar__discussions"
+    },
+    {
+      "type": "localeDropdown"
+    },
+    {
+      "label": "Patreon",
+      "href": "https://www.patreon.com/c/knipknap",
+      "external": true
+    }
+  ]
+}
