@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loads, and sidebar row context menus stay usable through activation
 - MCP: the canvas preview renders offscreen instead of waiting for a
   redraw, so it works while the window is hidden
+- MCP: applying a recipe also applies its post-processing settings such
+  as the number of passes, and listing recipes reports them (#1062)
 
 ### Documentation
 
