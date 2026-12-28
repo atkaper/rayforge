@@ -109,6 +109,7 @@ async def test_stream_forwards_events_and_raises_server_errors():
         "done",
     ]
     assert provider.captured["payload"]["stream"] is True
+    assert provider.captured["payload"]["max_sources"] == 40
     assert provider.captured["payload"]["context"] == "Rayforge version: 1.2.3"
 
 

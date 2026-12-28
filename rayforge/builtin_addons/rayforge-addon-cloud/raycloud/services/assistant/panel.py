@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 #: The server rejects conversations over 8,000 characters. Keep a
 #: little room for the request's own formatting.
-MAX_HISTORY_CHARS = 7_000
+MAX_HISTORY_CHARS = 15_000
 #: Show a sender avatar only after this gap, or when the sender changes.
 AVATAR_GAP = timedelta(minutes=5)
 #: Coalesce streaming Markdown re-renders to keep the UI responsive.

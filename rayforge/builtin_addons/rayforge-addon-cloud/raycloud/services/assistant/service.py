@@ -16,6 +16,7 @@ from ..base import CloudService
 
 CHAT_ENDPOINT = "/assistant/v1"
 CANCEL_ENDPOINT = "/assistant/v1/cancel"
+DEFAULT_MAX_SOURCES = 40
 
 #: The server bounds its own answer; this is the outer client timeout.
 REQUEST_TIMEOUT_SECONDS = 600
@@ -51,7 +52,7 @@ class AssistantService(CloudService):
         messages: list[dict[str, str]],
         *,
         mode: str = "fast",
-        max_sources: int = 20,
+        max_sources: int = DEFAULT_MAX_SOURCES,
         context: str = "",
         request_id: str = "",
     ) -> ChatResult:
@@ -78,7 +79,7 @@ class AssistantService(CloudService):
         messages: list[dict[str, str]],
         *,
         mode: str = "fast",
-        max_sources: int = 20,
+        max_sources: int = DEFAULT_MAX_SOURCES,
         context: str = "",
         request_id: str = "",
     ) -> AsyncGenerator[dict[str, Any], None]:

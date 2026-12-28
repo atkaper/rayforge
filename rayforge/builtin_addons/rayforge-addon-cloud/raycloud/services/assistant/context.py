@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import rayforge
 from rayforge.context import get_context
@@ -16,9 +17,13 @@ from rayforge.logging_setup import (
     get_ui_log_records,
 )
 
+if TYPE_CHECKING:
+    from rayforge.context import RayforgeContext
+    from rayforge.core.addon_mgr.addon import Addon
+
 logger = logging.getLogger(__name__)
 
-MAX_CONTEXT_CHARS = 12_000
+MAX_CONTEXT_CHARS = 24_000
 MAX_LOGS = 100
 _SECRET_PARTS = ("api_key", "license_key", "password", "secret", "token")
 _TOKEN_RE = re.compile(r"github_pat_[A-Za-z0-9_]+")
@@ -41,6 +46,12 @@ def collect_context() -> str:
             sections.append(
                 "Current machine:\n" + _json(_redact(config.machine.to_dict()))
             )
+        addon_summary = _addon_summary(context)
+        if addon_summary:
+            sections.append(addon_summary)
+        ai_summary = _ai_summary(context)
+        if ai_summary:
+            sections.append(ai_summary)
     except Exception:
         logger.debug("Could not collect application context", exc_info=True)
 
@@ -48,6 +59,41 @@ def collect_context() -> str:
     if logs:
         sections.append("Recent log messages:\n" + logs)
     return "\n\n".join(sections)[:MAX_CONTEXT_CHARS]
+
+
+def _addon_names(addons: Mapping[str, Addon]) -> list[str]:
+    return sorted(
+        addon.metadata.display_name or addon.metadata.name
+        for addon in addons.values()
+    )
+
+
+def _addon_summary(context: RayforgeContext) -> str:
+    """Lists enabled and disabled addons without exposing file paths."""
+    manager = context.addon_mgr
+    enabled = _addon_names(manager.loaded_addons)
+    disabled = _addon_names(manager.disabled_addons)
+    return (
+        "Addons:\n"
+        f"Enabled: {', '.join(enabled) or 'none'}\n"
+        f"Disabled: {', '.join(disabled) or 'none'}"
+    )
+
+
+def _ai_summary(context: RayforgeContext) -> str:
+    """Lists configured AI providers without exposing credentials."""
+    service = context.ai_service
+    configs = service.providers
+    if not configs:
+        return "AI providers:\nNone configured"
+    default_id = service.default_provider_id
+    entries = []
+    for provider_id, config in configs.items():
+        status = "enabled" if config.enabled else "disabled"
+        if provider_id == default_id:
+            status += ", default"
+        entries.append(f"{config.name or provider_id} ({status})")
+    return "AI providers:\n" + "\n".join(sorted(entries))
 
 
 def _recent_logs() -> str:
