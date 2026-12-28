@@ -1,4 +1,4 @@
-const siteNav = require('./src/data/siteNav.json');
+const siteNav = require('./static/site-nav.json');
 
 const navbarItem = (item, position) => {
   if (item.type === 'localeDropdown') {
@@ -50,18 +50,11 @@ module.exports = {
   },
 
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'pt-BR', 'es', 'fr', 'hi', 'de', 'zh-CN', 'uk'],
-    localeConfigs: {
-      en: { baseUrl: '/' },
-      'pt-BR': { baseUrl: '/pt-BR/' },
-      es: { baseUrl: '/es/' },
-      fr: { baseUrl: '/fr/' },
-      hi: { baseUrl: '/hi/' },
-      de: { baseUrl: '/de/' },
-      'zh-CN': { baseUrl: '/zh-CN/' },
-      uk: { baseUrl: '/uk/' },
-    },
+    defaultLocale: siteNav.locales[0].code,
+    locales: siteNav.locales.map((locale) => locale.code),
+    localeConfigs: Object.fromEntries(
+      siteNav.locales.map((locale) => [locale.code, { baseUrl: locale.href }]),
+    ),
   },
 
   future: {

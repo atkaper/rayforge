@@ -49,7 +49,18 @@
     {
       "label": "Patreon",
       "href": "https://www.patreon.com/c/knipknap",
-      "external": true
+      "external": true,
+      "presentation": "patreon"
     }
+  ],
+  "locales": [
+    { "code": "en", "label": "English", "href": "/" },
+    { "code": "pt-BR", "label": "Português (Brasil)", "href": "/pt-BR/" },
+    { "code": "es", "label": "Español", "href": "/es/" },
+    { "code": "fr", "label": "Français", "href": "/fr/" },
+    { "code": "hi", "label": "हिन्दी", "href": "/hi/" },
+    { "code": "de", "label": "Deutsch", "href": "/de/" },
+    { "code": "zh-CN", "label": "中文（中国）", "href": "/zh-CN/" },
+    { "code": "uk", "label": "Українська", "href": "/uk/" }
   ]
 }
