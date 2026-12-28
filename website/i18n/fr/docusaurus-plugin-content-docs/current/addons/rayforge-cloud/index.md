@@ -29,6 +29,6 @@ conserve que dans le fichier de configuration du module, lisible uniquement par 
 
 ## Serveur
 
-Par défaut, le module utilise le serveur Rayforge Cloud à l'adresse `https://cloud.rayforge.org`. Une
-instance auto-hébergée peut être configurée avec la variable d'environnement `RAYFORGE_CLOUD_URL` ou
-en modifiant l'URL du serveur.
+Par défaut, le module utilise le serveur Rayforge Cloud à l'adresse `https://cloud.rayforge.org`.
+Une instance auto-hébergée peut être configurée avec la variable d'environnement
+`RAYFORGE_CLOUD_URL` ou en modifiant l'URL du serveur.

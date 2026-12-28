@@ -44,8 +44,8 @@ you enable **Include current project**, the project file is added to the dump.
 The debug archive is stored by the Rayforge Cloud server and linked from the issue.
 
 Issue reports are published as GitHub issues in the
-[Rayforge repository](https://github.com/rayforge-org/rayforge/issues), so anything you include in the
-description or debug dump becomes public.
+[Rayforge repository](https://github.com/rayforge-org/rayforge/issues), so anything you include in
+the description or debug dump becomes public.
 
 ## How the data is used
 

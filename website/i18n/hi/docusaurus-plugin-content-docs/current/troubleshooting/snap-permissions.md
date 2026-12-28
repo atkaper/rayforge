@@ -175,8 +175,8 @@ sudo snap connect rayforge:removable-media
 
 ### Rayforge "assertion 'GDK_IS_DISPLAY (display)' failed" के साथ बाहर निकलता है
 
-क्लासिक Ubuntu सिस्टम पर, Snap स्वचालित रूप से Wayland से कनेक्ट हो जाता है। अन्य सिस्टम (जैसे
-Ubuntu Core) पर, Snap को Wayland तक पहुँचने की अनुमति मैन्युअली रूप से दें:
+क्लासिक Ubuntu सिस्टम पर, Snap स्वचालित रूप से Wayland से कनेक्ट हो जाता है। अन्य सिस्टम (जैसे Ubuntu Core) पर,
+Snap को Wayland तक पहुँचने की अनुमति मैन्युअली रूप से दें:
 
 ```bash
 sudo snap connect rayforge:wayland

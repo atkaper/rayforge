@@ -34,6 +34,17 @@ The addon list shows all installed addons with:
 - **Version**: Current installed version
 - **Description**: Brief description of functionality
 - **Status**: Whether enabled or disabled
+- **Enable switch**: Turn the addon on or off
+
+## Built-in Addons
+
+Rayforge ships with built-in addons already installed. They appear in the Installed Addons list with
+a built-in icon and do not need to be downloaded or installed. Built-in addons cannot be
+uninstalled, but you can enable or disable them with the switch on their row.
+
+Some addons require another addon. If a required addon is disabled, enabling the addon opens an
+**Enable Dependencies?** dialog that lists the missing addons; choose **Enable All** to enable the
+addon together with its requirements.
 
 ## Addon Details
 
@@ -54,12 +65,28 @@ local information.
 
 ## Managing Addons
 
+### Enabling and Disabling Addons
+
+Each installed addon row has a switch on the right. Turn it on to enable the addon and off to
+disable it. Changes take effect immediately. If the addon requires disabled dependencies, confirm
+the **Enable Dependencies?** prompt with **Enable All**.
+
 ### Installing Addons
 
-1. Click the **Install** button
-2. Select an addon file (`.zip` or addon repository)
-3. Confirm the installation (community addons require confirming a trust warning)
-4. Wait for the installation to complete
+Built-in addons are already installed; skip this section for them.
+
+1. Open the **Addons** page in Application Settings
+2. Click **Install New Addon...**
+3. In the **Addon Registry** dialog, browse the available addons. Click an addon row to open its
+   detail view, or click **Install** on its row
+4. Confirm the installation (community addons show a trust warning)
+5. Wait for the installation to complete; the addon appears in the Installed Addons list
+
+To install an addon that is not in the registry, click **Install from URL...**, enter the Git
+repository URL in the **Manual Install** dialog, and click **Install**.
+
+Installing from the registry or a remote URL requires **Enable external addon services**. When
+external services are disabled, built-in and locally installed addons remain available.
 
 ### Updating Addons
 
@@ -68,9 +95,11 @@ install available updates.
 
 ### Removing Addons
 
-1. Select the addon to remove
-2. Click the **Remove** button
-3. Confirm the removal
+1. Find the addon in the Installed Addons list
+2. Click the uninstall button on its row
+3. Confirm the removal by clicking **Uninstall**
+
+Built-in addons cannot be uninstalled; disable them with the switch instead.
 
 <!-- prettier-ignore-start -->
 :::warning
@@ -103,6 +132,7 @@ Addons can be installed from:
 
 ## Related Topics
 
+- [AI Workpiece Generator](../addons/ai-workpiece-generator.md) - Generate designs from text prompts
 - [Machines](machines) - Machine configuration
 - [Materials](materials) - Material libraries
 - [Recipes](recipes) - Operation recipes

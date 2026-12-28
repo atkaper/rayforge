@@ -48,8 +48,8 @@ Projektdatei hinzugefügt.
 Der Debug-Archiv wird auf dem Rayforge-Cloud-Server gespeichert und im Issue verlinkt.
 
 Fehlerberichte werden als GitHub-Issues im
-[Rayforge-Repository](https://github.com/rayforge-org/rayforge/issues) veröffentlicht. Alles, was du in
-die Beschreibung oder den Debug-Dump aufnimmst, wird damit öffentlich.
+[Rayforge-Repository](https://github.com/rayforge-org/rayforge/issues) veröffentlicht. Alles, was du
+in die Beschreibung oder den Debug-Dump aufnimmst, wird damit öffentlich.
 
 ## Wie die Daten verwendet werden
 

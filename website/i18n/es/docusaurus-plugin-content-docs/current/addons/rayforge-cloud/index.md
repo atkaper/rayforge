@@ -29,5 +29,5 @@ propietario.
 ## Servidor
 
 De forma predeterminada, el complemento usa el servidor de Rayforge Cloud en
-`https://cloud.rayforge.org`. Se puede configurar una instancia autoalojada con la variable de entorno
-`RAYFORGE_CLOUD_URL` o editando la URL del servidor.
+`https://cloud.rayforge.org`. Se puede configurar una instancia autoalojada con la variable de
+entorno `RAYFORGE_CLOUD_URL` o editando la URL del servidor.

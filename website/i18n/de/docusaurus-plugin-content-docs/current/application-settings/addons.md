@@ -29,6 +29,18 @@ Die Addonliste zeigt alle installierten Addons mit:
 - **Version**: Aktuell installierte Version
 - **Beschreibung**: Kurze Beschreibung der Funktionalität
 - **Status**: Ob aktiviert oder deaktiviert
+- **Aktivierungsschalter**: Aktiviere oder deaktiviere das Addon
+
+## Integrierte Addons
+
+Rayforge wird mit bereits installierten integrierten Addons ausgeliefert. Sie erscheinen in der
+Liste der installierten Addons mit einem Symbol für integrierte Addons und müssen nicht
+heruntergeladen oder installiert werden. Integrierte Addons können nicht deinstalliert werden, aber
+du kannst sie mit dem Schalter in ihrer Zeile aktivieren oder deaktivieren.
+
+Einige Addons benötigen ein anderes Addon. Wenn ein erforderliches Addon deaktiviert ist, öffnet das
+Aktivieren des Addons einen Dialog **Abhängigkeiten aktivieren?**, der die fehlenden Addons
+auflistet; wähle **Alle aktivieren**, um das Addon zusammen mit seinen Abhängigkeiten zu aktivieren.
 
 ## Addon-Details
 
@@ -49,12 +61,32 @@ weiterhin die lokalen Informationen des Addons.
 
 ## Addons verwalten
 
+### Addons aktivieren und deaktivieren
+
+Jede Zeile eines installierten Addons hat rechts einen Schalter. Schalte ihn ein, um das Addon zu
+aktivieren, und aus, um es zu deaktivieren. Änderungen werden sofort wirksam. Wenn das Addon
+deaktivierte Abhängigkeiten benötigt, bestätige die Abfrage **Abhängigkeiten aktivieren?** mit
+**Alle aktivieren**.
+
 ### Addons installieren
 
-1. Klicke auf die Schaltfläche **Installieren**
-2. Wähle eine Addondatei (`.zip` oder Addon-Repository)
-3. Bestätige die Installation (bei Community-Addons muss eine Vertrauenswarnung bestätigt werden)
-4. Warte, bis die Installation abgeschlossen ist
+Integrierte Addons sind bereits installiert; überspringe diesen Abschnitt für sie.
+
+1. Öffne die Seite **Addons** in den Anwendungseinstellungen
+2. Klicke auf **Neue Erweiterung installieren...**
+3. Durchsuche im Dialog **Erweiterungs-Register** die verfügbaren Addons. Klicke auf eine
+   Addon-Zeile, um die Detailansicht zu öffnen, oder klicke in der Zeile auf **Installieren**
+4. Bestätige die Installation (bei Community-Addons wird eine Vertrauenswarnung angezeigt)
+5. Warte, bis die Installation abgeschlossen ist; das Addon erscheint in der Liste der installierten
+   Addons
+
+Um ein Addon zu installieren, das nicht im Register enthalten ist, klicke auf **Von URL
+installieren...**, gib die Git-Repository-URL im Dialog **Manuelle Installation** ein und klicke auf
+**Installieren**.
+
+Für die Installation aus dem Register oder von einer Remote-URL muss **Externe Addon-Dienste
+aktivieren** aktiviert sein. Wenn externe Dienste deaktiviert sind, bleiben integrierte und lokal
+installierte Addons verfügbar.
 
 ### Addons aktualisieren
 
@@ -63,9 +95,11 @@ Wenn Updates verfügbar sind, erscheint ein Indikator im Addon-Registry-Dialog. 
 
 ### Addons entfernen
 
-1. Wähle das zu entfernende Addon aus
-2. Klicke auf die Schaltfläche **Entfernen**
-3. Bestätige das Entfernen
+1. Suche das Addon in der Liste der installierten Addons
+2. Klicke in seiner Zeile auf die Schaltfläche zum Deinstallieren
+3. Bestätige das Entfernen, indem du auf **Deinstallieren** klickst
+
+Integrierte Addons können nicht deinstalliert werden; deaktiviere sie stattdessen mit dem Schalter.
 
 <!-- prettier-ignore-start -->
 :::warning
@@ -98,6 +132,8 @@ Addons können installiert werden aus:
 
 ## Verwandte Themen
 
+- [KI-Werkstückgenerator](../addons/ai-workpiece-generator.md) - Designs aus Textbeschreibungen
+  generieren
 - [Maschinen](machines) - Maschinenkonfiguration
 - [Materialien](materials) - Material-Bibliotheken
 - [Rezepte](recipes) - Operations-Rezepte

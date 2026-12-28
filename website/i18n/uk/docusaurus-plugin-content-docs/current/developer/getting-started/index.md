@@ -4,8 +4,8 @@
 
 ## Форкніть репозиторій
 
-Зробіть форк [репозиторію Rayforge](https://github.com/rayforge-org/rayforge) на GitHub, щоб створити
-власну копію, де ви можете вносити зміни.
+Зробіть форк [репозиторію Rayforge](https://github.com/rayforge-org/rayforge) на GitHub, щоб
+створити власну копію, де ви можете вносити зміни.
 
 ## Клонуйте ваш форк
 

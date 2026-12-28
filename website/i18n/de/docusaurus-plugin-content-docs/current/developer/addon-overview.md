@@ -179,8 +179,8 @@ Starte Rayforge neu und prüfe die Konsole auf eine Meldung wie `Loaded addon: m
 ## Dein Addon teilen
 
 Wenn du bereit bist, dein Addon zu teilen, pushe es in ein öffentliches Git-Repository auf GitHub
-oder GitLab. Reiche es dann beim [rayforge-registry](https://github.com/rayforge-org/rayforge-registry)
-ein, indem du das Repository forkest, die Metadaten deines Addons hinzufügst und einen Pull Request
-öffnest.
+oder GitLab. Reiche es dann beim
+[rayforge-registry](https://github.com/rayforge-org/rayforge-registry) ein, indem du das Repository
+forkest, die Metadaten deines Addons hinzufügst und einen Pull Request öffnest.
 
 Nach der Annahme können Benutzer dein Addon direkt über den Addon-Manager von Rayforge installieren.

@@ -29,6 +29,17 @@ A lista de addons mostra todos os addons instalados com:
 - **Versão**: Versão atual instalada
 - **Descrição**: Breve descrição da funcionalidade
 - **Status**: Se está ativado ou desativado
+- **Chave de ativação**: Liga ou desliga o addon
+
+## Addons integrados
+
+O Rayforge vem com addons integrados já instalados. Eles aparecem na lista de addons instalados com
+um ícone de addon integrado e não precisam ser baixados nem instalados. Addons integrados não podem
+ser desinstalados, mas você pode ativá-los ou desativá-los com a chave na linha deles.
+
+Alguns addons exigem outro addon. Se um addon necessário estiver desativado, ativar o addon abre um
+diálogo **Ativar dependências?** que lista os addons ausentes; escolha **Ativar todos** para ativar
+o addon junto com seus requisitos.
 
 ## Detalhes do Addon
 
@@ -49,12 +60,29 @@ mostra as informações locais do addon.
 
 ## Gerenciando Addons
 
+### Ativando e desativando addons
+
+Cada linha de addon instalado tem uma chave à direita. Ligue-a para ativar o addon e desligue-a para
+desativá-lo. As alterações entram em vigor imediatamente. Se o addon exigir dependências
+desativadas, confirme o aviso **Ativar dependências?** com **Ativar todos**.
+
 ### Instalando Addons
 
-1. Clique no botão **Instalar**
-2. Selecione um arquivo de addon (`.zip` ou repositório de addon)
-3. Confirme a instalação (addons da comunidade exigem confirmar um aviso de confiança)
-4. Aguarde a conclusão da instalação
+Addons integrados já estão instalados; ignore esta seção para eles.
+
+1. Abra a página **Addons** nas configurações do aplicativo
+2. Clique em **Instalar novo addon...**
+3. No diálogo **Registro de addons**, navegue pelos addons disponíveis. Clique na linha de um addon
+   para abrir sua visão de detalhes ou clique em **Instalar** na linha
+4. Confirme a instalação (addons da comunidade mostram um aviso de confiança)
+5. Aguarde a conclusão da instalação; o addon aparece na lista de addons instalados
+
+Para instalar um addon que não está no registro, clique em **Instalar de URL...**, digite a URL do
+repositório Git no diálogo **Instalação manual** e clique em **Instalar**.
+
+Instalar do registro ou de uma URL remota requer **Ativar serviços externos de addons**. Quando os
+serviços externos estão desativados, addons integrados e instalados localmente continuam
+disponíveis.
 
 ### Atualizando Addons
 
@@ -63,9 +91,11 @@ em **Atualizar** para instalar as atualizações disponíveis.
 
 ### Removendo Addons
 
-1. Selecione o addon a remover
-2. Clique no botão **Remover**
-3. Confirme a remoção
+1. Encontre o addon na lista de addons instalados
+2. Clique no botão de desinstalação na linha dele
+3. Confirme a remoção clicando em **Desinstalar**
+
+Addons integrados não podem ser desinstalados; desative-os com a chave em vez disso.
 
 <!-- prettier-ignore-start -->
 :::warning
@@ -98,6 +128,8 @@ Addons podem ser instalados de:
 
 ## Tópicos Relacionados
 
+- [Gerador de Peças por IA](../addons/ai-workpiece-generator.md) - Gerar designs a partir de
+  descrições de texto
 - [Máquinas](machines) - Configuração de máquina
 - [Materiais](materials) - Bibliotecas de materiais
 - [Receitas](recipes) - Receitas de operação

@@ -30,8 +30,9 @@ even if Rayforge disconnects; reconnecting resyncs progress exactly.
    `raydriver daemon --setup` and set `tls_cert` and `tls_key` in the config. A daemon on a
    non-loopback address refuses to start without both a token and TLS.
 
-See the [raydriver CLI guide](https://github.com/rayforge-org/raygeo/blob/main/docs/raydriver-cli.md)
-for the full daemon reference.
+See the
+[raydriver CLI guide](https://github.com/rayforge-org/raygeo/blob/main/docs/raydriver-cli.md) for
+the full daemon reference.
 
 ### Get the token
 

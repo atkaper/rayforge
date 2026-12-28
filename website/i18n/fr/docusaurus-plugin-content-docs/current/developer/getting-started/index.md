@@ -4,8 +4,8 @@ Ce guide couvre comment obtenir le code source de Rayforge pour le développemen
 
 ## Forker le dépôt
 
-Forkez le [dépôt Rayforge](https://github.com/rayforge-org/rayforge) sur GitHub pour créer votre propre
-copie où vous pouvez effectuer des changements.
+Forkez le [dépôt Rayforge](https://github.com/rayforge-org/rayforge) sur GitHub pour créer votre
+propre copie où vous pouvez effectuer des changements.
 
 ## Cloner votre fork
 

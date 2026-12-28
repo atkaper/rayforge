@@ -4,8 +4,8 @@ Dieser Leitfaden behandelt, wie du den Rayforge-Quellcode für die Entwicklung e
 
 ## Das Repository forken
 
-Forke das [Rayforge-Repository](https://github.com/rayforge-org/rayforge) auf GitHub, um deine eigene
-Kopie zu erstellen, in der du Änderungen vornehmen kannst.
+Forke das [Rayforge-Repository](https://github.com/rayforge-org/rayforge) auf GitHub, um deine
+eigene Kopie zu erstellen, in der du Änderungen vornehmen kannst.
 
 ## Deinen Fork klonen
 

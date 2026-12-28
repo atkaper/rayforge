@@ -25,9 +25,9 @@ problème s'est produit.
 
 #### 2. Créer un ticket GitHub
 
-Allez sur notre [page des tickets GitHub](https://github.com/rayforge-org/rayforge/issues/new/choose)
-et créez un nouveau ticket. Veuillez fournir un titre clair et une description détaillée du problème
-:
+Allez sur notre
+[page des tickets GitHub](https://github.com/rayforge-org/rayforge/issues/new/choose) et créez un
+nouveau ticket. Veuillez fournir un titre clair et une description détaillée du problème :
 
 - **Qu'avez-vous fait ?** (par exemple, "J'ai essayé de me connecter à mon laser après avoir démarré
   l'application.")
