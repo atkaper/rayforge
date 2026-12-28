@@ -1553,8 +1553,11 @@ def test_workflow_context_menu_enables_the_workflow(app_and_window):
     assert not workflow.enabled
 
     items = tree.find_row(workflow.uid).menu_items()
-    entry = items[1]
-    assert not isinstance(entry, CheckMenuItem)
+    entry = next(
+        item
+        for item in items
+        if not isinstance(item, CheckMenuItem) and item[0] == "Enable Workflow"
+    )
     label, activate = entry
     assert label == "Enable Workflow"
     activate()
