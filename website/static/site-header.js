@@ -756,7 +756,7 @@ function loadFeatureFlags() {
       return;
     }
     const script = document.createElement('script');
-    script.src = '/feature-flags/flags.js';
+    script.src = `/feature-flags/flags.js?t=${Math.floor(Date.now() / 300000)}`;
     script.async = true;
     script.dataset.rfhFeatureFlags = 'true';
     script.addEventListener(
