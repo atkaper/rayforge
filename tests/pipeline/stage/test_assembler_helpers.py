@@ -7,6 +7,7 @@ import cairo
 import numpy as np
 import pytest
 from raygeo.geo import Geometry, Matrix
+from raygeo.ops.assembly.contour import contour
 
 from rayforge.core.import_spec import ImportSpec
 from rayforge.core.source_asset import SourceAsset
@@ -38,6 +39,25 @@ def _create_rect(x, y, w, h, cw=False):
     return geo
 
 
+def _workpiece_with_boundaries(
+    boundaries: Geometry, size: tuple[float, float]
+) -> WorkPiece:
+    """WorkPiece with the given normalized (0–1) vector boundaries."""
+    source = SourceAsset(
+        source_file=Path("test.dxf"), original_data=b"", renderer=MagicMock()
+    )
+    segment = SourceAssetSegment(
+        source_asset_uid=source.uid,
+        pristine_geometry=boundaries,
+        import_spec=ImportSpec(PassthroughSpec()),
+        normalization_matrix=Matrix.identity(),
+    )
+    wp = WorkPiece(name="vector_wp", source_segment=segment)
+    wp._boundaries_cache = boundaries
+    wp.set_size(*size)
+    return wp
+
+
 @pytest.fixture
 def vector_workpiece():
     """WorkPiece with normalized (0–1) vector boundaries."""
@@ -47,21 +67,29 @@ def vector_workpiece():
     combined = Geometry()
     combined.extend(outer)
     combined.extend(inner)
+    return _workpiece_with_boundaries(combined, (50, 30))
 
-    source = SourceAsset(
-        source_file=Path("test.dxf"), original_data=b"", renderer=MagicMock()
-    )
-    segment = SourceAssetSegment(
-        source_asset_uid=source.uid,
-        pristine_geometry=combined,
-        import_spec=ImportSpec(PassthroughSpec()),
-        normalization_matrix=Matrix.identity(),
-    )
 
-    wp = WorkPiece(name="vector_wp", source_segment=segment)
-    wp._boundaries_cache = combined
-    wp.set_size(50, 30)
-    return wp
+def _l_shape_with_hole() -> Geometry:
+    """An L-shaped outline with a concave L-shaped hole, normalized.
+
+    The hole runs through both arms of the outline, so its centroid
+    lies outside of the outline.
+    """
+    g = Geometry()
+    for pts in (
+        [(0, 0), (1, 0), (1, 0.2), (0.2, 0.2), (0.2, 1), (0, 1)],
+        [
+            (0.05, 0.05),
+            (0.05, 0.95),
+            (0.15, 0.95),
+            (0.15, 0.15),
+            (0.95, 0.15),
+            (0.95, 0.05),
+        ],
+    ):
+        g.extend(Geometry.from_points(pts))
+    return g
 
 
 @pytest.fixture
@@ -199,6 +227,27 @@ class TestBuildPartVector:
         assert part is not None
         assert part.geometry is not None
         assert part.geometry.rect() == pytest.approx((-1.0, -2.0, 41.0, 42.0))
+
+    def test_concave_hole_is_kept_as_island(self):
+        """Regression test for #1065: a hole whose centroid lies
+        outside of the outline is still an island of the part, and the
+        contour assembler traces it."""
+        wp = _workpiece_with_boundaries(_l_shape_with_hole(), (40, 40))
+        part = build_part_vector(wp)
+
+        assert part is not None
+        face = part.face("")
+        assert face is not None
+        (island,) = face.stock_region.islands
+        xs = [x for x, _ in island]
+        ys = [y for _, y in island]
+        assert (min(xs), min(ys), max(xs), max(ys)) == pytest.approx(
+            (2.0, 2.0, 38.0, 38.0), abs=0.01
+        )
+
+        result = contour(part)
+        polygons = result.ops.to_geometry().to_polygons()
+        assert len(polygons) == 2
 
 
 class TestPreprocessRasterImage:

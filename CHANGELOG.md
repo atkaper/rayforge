@@ -33,9 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Depth map: Enhance Relief defaults to off, and the Invert subtitle
   now says it reverses light and dark values in the generated depth
   map
-- Dependencies: raygeo 2.10.0 replaces 2.9.8. It adds the HPGL
-  encoder and brings the OctoPrint WCS and Epilog monochrome raster
-  fixes below
+- Dependencies: raygeo 2.10.1 replaces 2.9.8. It adds the HPGL
+  encoder and brings the OctoPrint WCS, Epilog monochrome raster and
+  contour hole fixes below
 
 ### Fixed
 
@@ -57,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as the number of passes, and listing recipes reports them (#1062)
 - MCP: undoing a deleted part restores its step targets, and undoing
   an import also removes imported assets and restores step colors
+- Contour: holes in concave shapes such as L-shapes, hooks and curved
+  bands are contoured again. A hole whose centroid lies outside of the
+  outline was silently skipped, so only the outer contour was
+  generated (#1065, raygeo 2.10.1)
 
 ### Documentation
 
