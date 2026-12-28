@@ -158,6 +158,14 @@ module.exports = {
   ],
 
   headTags: [
+    // Apply the stored color theme before first paint, avoiding a light flash
+    // for dark-mode visitors while the rest of the page hydrates.
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "(function(){var t='light';try{t=window.localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t)})();",
+    },
     // JSON-LD: SoftwareApplication schema
     {
       tagName: 'script',

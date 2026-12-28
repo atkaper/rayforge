@@ -37,6 +37,7 @@ export default function NavbarContent() {
     standalone: false,
     pathname: location?.pathname || '/',
     locale,
+    defaultLocale: i18n.defaultLocale || 'en',
     localeBaseUrl,
     showThemeToggle: true,
     mobileMenuOpen: Boolean(mobileSidebar?.shown),

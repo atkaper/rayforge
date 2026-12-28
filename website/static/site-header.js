@@ -45,12 +45,19 @@ function normalizeBase(baseUrl) {
 function normalizeOptions(options = {}) {
   const localeBaseUrl = normalizeBase(options.localeBaseUrl);
   const standalone = Boolean(options.standalone);
+  const availableLocales = Array.isArray(options.availableLocales)
+    ? options.availableLocales.map((code) => String(code).trim()).filter(Boolean)
+    : null;
   return {
     host: options.host || (standalone ? 'shop' : 'site'),
     standalone,
     localeBaseUrl,
     locale: options.locale || 'en',
+    defaultLocale: options.defaultLocale || 'en',
+    availableLocales,
     pathname: options.pathname || '/',
+    search: options.search || '',
+    hash: options.hash || '',
     showThemeToggle: options.showThemeToggle !== false,
     navigate: typeof options.navigate === 'function' ? options.navigate : null,
     onToggleTheme:
@@ -68,7 +75,21 @@ function resolveItemHref(item, options) {
   if (!href) {
     return '';
   }
-  if (item.external || /^https?:\/\//i.test(href) || item.shop) {
+  if (item.external || /^https?:\/\//i.test(href)) {
+    return href;
+  }
+  if (item.shop) {
+    // Carry the site's active language into the storefront so the shop matches
+    // the language the visitor was browsing the site in.
+    if (
+      options.host === 'site' &&
+      options.locale &&
+      options.locale !== options.defaultLocale
+    ) {
+      const separator = href.includes('?') ? '&' : '?';
+      const shopLocale = options.locale.replace(/-/g, '_');
+      return `${href}${separator}locale=${encodeURIComponent(shopLocale)}`;
+    }
     return href;
   }
   const base = options.localeBaseUrl;
@@ -86,17 +107,40 @@ function resolveBrandHref(href, options) {
   return resolveItemHref({ href: value }, options);
 }
 
-function localeFor(code, data) {
+function normalizeLocaleCode(code) {
+  return String(code || '').replace(/-/g, '_').toLowerCase();
+}
+
+function localesFor(data, options) {
   const locales = Array.isArray(data.locales) ? data.locales : [];
+  if (!options.availableLocales || options.availableLocales.length === 0) {
+    return locales;
+  }
+  const available = new Set(
+    options.availableLocales.map((code) => normalizeLocaleCode(code)),
+  );
+  return locales.filter((locale) =>
+    available.has(normalizeLocaleCode(locale.code)),
+  );
+}
+
+function localeFor(code, data, options = { availableLocales: null }) {
+  const locales = localesFor(data, options);
+  const target = normalizeLocaleCode(code);
   return (
-    locales.find((locale) => locale.code === code) ||
+    locales.find((locale) => normalizeLocaleCode(locale.code) === target) ||
     locales[0] || { code: 'en', label: 'English', href: '/' }
   );
 }
 
 function localizedLocaleHref(locale, options) {
   if (options.host !== 'site') {
-    return locale.href || '/';
+    // Bagisto selects its storefront locale from ?locale=<code> on the current
+    // URL and remembers it in the session, so switching stays on the page.
+    const params = new URLSearchParams(options.search || '');
+    params.set('locale', String(locale.code || '').replace(/-/g, '_'));
+    const query = params.toString();
+    return `${options.pathname || '/'}${query ? `?${query}` : ''}${options.hash || ''}`;
   }
   const targetBase = normalizeBase(locale.href || '/');
   const currentBase = options.localeBaseUrl;
@@ -162,14 +206,15 @@ function renderAnchor(item, options, baseClass) {
 }
 
 function renderLocale(data, options) {
-  const locales = Array.isArray(data.locales) ? data.locales : [];
+  const locales = localesFor(data, options);
   if (locales.length === 0) {
     return '';
   }
-  const current = localeFor(options.locale, data);
+  const current = localeFor(options.locale, data, options);
   const items = locales
     .map((locale) => {
-      const active = locale.code === current.code;
+      const active =
+        normalizeLocaleCode(locale.code) === normalizeLocaleCode(current.code);
       const href = localizedLocaleHref(locale, options);
       const classes = `rfh__locale-link${active ? ' rfh__locale-link--active' : ''}`;
       return `<li><a class="${classes}" data-rfh-locale="${escapeHtml(locale.code)}" data-rfh-locale-href="${escapeHtml(locale.href || '/')}" href="${escapeHtml(href)}" lang="${escapeHtml(locale.code)}">${escapeHtml(locale.label)}</a></li>`;
@@ -205,14 +250,16 @@ function renderDrawer(data, options) {
   const patreon = (data.right || []).find(
     (item) => item.presentation === 'patreon',
   );
-  const locales = Array.isArray(data.locales) ? data.locales : [];
-  const currentLocale = localeFor(options.locale, data);
+  const locales = localesFor(data, options);
+  const currentLocale = localeFor(options.locale, data, options);
   const links = [...left, ...right]
     .map((item) => `<li>${renderAnchor(item, options, 'rfh__drawer-link')}</li>`)
     .join('');
   const localeLinks = locales
     .map((locale) => {
-      const active = locale.code === currentLocale.code;
+      const active =
+        normalizeLocaleCode(locale.code) ===
+        normalizeLocaleCode(currentLocale.code);
       const href = localizedLocaleHref(locale, options);
       return `<li><a class="rfh__drawer-link${active ? ' rfh__drawer-link--active' : ''}" data-rfh-locale="${escapeHtml(locale.code)}" data-rfh-locale-href="${escapeHtml(locale.href || '/')}" href="${escapeHtml(href)}" lang="${escapeHtml(locale.code)}">${escapeHtml(locale.label)}</a></li>`;
     })
@@ -458,7 +505,7 @@ export function updateHeader(root, data, rawOptions = {}) {
       ? root
       : header.parentElement || header;
   const options = normalizeOptions(rawOptions);
-  const currentLocale = localeFor(options.locale, data);
+  const currentLocale = localeFor(options.locale, data, options);
 
   scope.querySelectorAll('[data-rfh-brand]').forEach((brand) => {
     const brandData = data.brand || {};
@@ -497,10 +544,11 @@ export function updateHeader(root, data, rawOptions = {}) {
 
   scope.querySelectorAll('[data-rfh-locale]').forEach((element) => {
     const code = element.getAttribute('data-rfh-locale');
-    const locale = localeFor(code, data);
+    const locale = localeFor(code, data, options);
     const href = localizedLocaleHref(locale, options);
     element.setAttribute('href', href);
-    const active = code === currentLocale.code;
+    const active =
+      normalizeLocaleCode(code) === normalizeLocaleCode(currentLocale.code);
     const isLocaleLink = element.classList.contains('rfh__locale-link');
     const isDrawerLink = element.classList.contains('rfh__drawer-link');
     if (isLocaleLink || isDrawerLink) {
@@ -562,21 +610,37 @@ async function mountStandaloneHeader() {
       throw new Error(`HTTP ${response.status}`);
     }
     const data = await response.json();
-    try {
-      const storedTheme = window.localStorage.getItem('theme');
-      document.documentElement.setAttribute(
-        'data-theme',
-        storedTheme === 'dark' ? 'dark' : 'light',
-      );
-    } catch {
-      document.documentElement.setAttribute('data-theme', 'light');
+    if (!document.documentElement.getAttribute('data-theme')) {
+      try {
+        const storedTheme = window.localStorage.getItem('theme');
+        document.documentElement.setAttribute(
+          'data-theme',
+          storedTheme === 'dark' ? 'dark' : 'light',
+        );
+      } catch {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     }
+    const locale = mount.getAttribute('data-rfh-locale') || 'en';
+    const availableLocales = (mount.getAttribute('data-rfh-locales') || '')
+      .split(',')
+      .map((code) => code.trim())
+      .filter(Boolean);
+    const siteLocale =
+      (data.locales || []).find(
+        (entry) =>
+          normalizeLocaleCode(entry.code) === normalizeLocaleCode(locale),
+      ) || (data.locales || [])[0];
     const options = {
       host: 'shop',
       standalone: true,
       pathname: window.location.pathname,
-      locale: mount.getAttribute('data-rfh-locale') || 'en',
-      localeBaseUrl: '/',
+      search: window.location.search,
+      hash: window.location.hash,
+      locale,
+      localeBaseUrl: siteLocale?.href || '/',
+      availableLocales,
+      defaultLocale: data.locales?.[0]?.code || 'en',
       showThemeToggle: true,
     };
     mount.innerHTML = renderHeader(data, options);
