@@ -23,11 +23,6 @@ export default function AffiliateDisclosurePage() {
           we recommend or how we describe them.
         </p>
         <p>
-          Affiliate links on this site are marked with{' '}
-          <code>rel=&quot;sponsored nofollow&quot;</code> in the page HTML and
-          are never hidden inside content as undisclosed paid placements.
-        </p>
-        <p>
           If you have a question about a specific link, contact{' '}
           <a href="mailto:sam@barebaric.com">sam@barebaric.com</a>.
         </p>
