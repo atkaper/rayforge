@@ -264,10 +264,24 @@ class StepCmd:
         step = steps[0]
         self.set_step_targets(step, [*step.target_uids, workpiece.uid])
 
+    def _step_supported(self, step_cls: type[Step]) -> bool:
+        """Whether the active machine provides the step's required caps."""
+        machine = self._context.machine
+        if machine is None:
+            return False
+        machine_caps = machine.get_capabilities()
+        if step_cls.REQUIRED_MACHINE_CAPS.issubset(machine_caps):
+            return True
+        logger.debug(
+            f"Skipping default '{step_cls.__name__}' step: machine "
+            f"'{machine.name}' lacks required capabilities."
+        )
+        return False
+
     def initialize_default_steps(self):
         """
         Adds a default Contour step to the first workflow if it has no
-        steps.
+        steps and the active machine supports laser steps.
 
         Called on application startup or when a new empty document is
         created.
@@ -278,7 +292,7 @@ class StepCmd:
             return
 
         contour_cls = step_registry.get("ContourStep")
-        if not contour_cls:
+        if not contour_cls or not self._step_supported(contour_cls):
             return
 
         step = contour_cls.create(self._context)
@@ -318,6 +332,9 @@ class StepCmd:
         - If the targets have fills: add Contour + Engrave steps
         - If the targets have only unfilled vectors: add Contour only
 
+        Steps whose required machine capabilities the active machine does
+        not provide are skipped.
+
         A workflow that already has steps keeps them and gains none:
         adding default steps is for a workflow that has none. Pass
         ``force`` when the steps belong to work of their own, as one
@@ -330,7 +347,7 @@ class StepCmd:
             return
 
         rule_cls = self._step_class_from_color_rule(workflow, targets)
-        if rule_cls is not None:
+        if rule_cls is not None and self._step_supported(rule_cls):
             step = rule_cls.create(self._context)
             self.apply_best_recipe_to_step(step)
             workflow.add_step(step)
@@ -340,7 +357,7 @@ class StepCmd:
             )
             return
 
-        if contour_cls:
+        if contour_cls and self._step_supported(contour_cls):
             step = contour_cls.create(self._context)
             self.apply_best_recipe_to_step(step)
             workflow.add_step(step)
@@ -350,7 +367,7 @@ class StepCmd:
             )
 
         any_fills = any(target.has_fills for target in targets)
-        if any_fills and engrave_cls:
+        if any_fills and engrave_cls and self._step_supported(engrave_cls):
             step = engrave_cls.create(self._context)
             self.apply_best_recipe_to_step(step)
             workflow.add_step(step)

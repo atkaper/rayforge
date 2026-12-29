@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock
+
 import pytest
 
 from rayforge import config as config_module
@@ -8,6 +10,7 @@ from rayforge.core.step import Step
 from rayforge.core.workflow import WorkflowByStep
 from rayforge.core.workpiece import WorkPiece
 from rayforge.doceditor.step_cmd import StepCmd
+from rayforge.machine.models.knife import DragKnifeHead
 
 
 @pytest.fixture
@@ -26,6 +29,35 @@ def test_initialize_default_steps_uses_the_current_document(doc_editor):
     doc_editor.step.initialize_default_steps()
 
     assert [step.typelabel for step in workflow.steps] == ["Contour"]
+
+
+def test_initialize_default_steps_skips_unsupported_machine(doc_editor):
+    """A machine without laser heads gets no laser default step."""
+    new_doc = Doc()
+    doc_editor.set_doc(new_doc)
+    machine = get_context().machine
+    assert machine is not None
+    machine.heads = [DragKnifeHead()]
+    workflow = new_doc.workflows[0]
+
+    doc_editor.step.initialize_default_steps()
+
+    assert workflow.steps == []
+
+
+def test_add_default_steps_skips_unsupported_machine(doc_editor):
+    """Default laser steps are skipped when the machine cannot run them."""
+    machine = get_context().machine
+    assert machine is not None
+    machine.heads = [DragKnifeHead()]
+    workflow = WorkflowByStep("Workflow")
+    target = MagicMock()
+    target.source_color = None
+    target.has_fills = True
+
+    doc_editor.step.add_default_steps_for_workflow(workflow, [target])
+
+    assert workflow.steps == []
 
 
 def test_set_step_param(step_cmd):
