@@ -1,4 +1,19 @@
 {
+  "support.pitch.title": {
+    "message": "Rayforge vous plaît ?"
+  },
+  "support.pitch.text": {
+    "message": "C'est gratuit et open source. Si ça vous fait gagner du temps, pensez à soutenir son développement sur Patreon."
+  },
+  "support.pitch.button": {
+    "message": "Soutenir sur Patreon"
+  },
+  "support.pitch.later": {
+    "message": "Peut-être plus tard"
+  },
+  "support.pitch.dismiss": {
+    "message": "Fermer"
+  },
   "navbar.patreon.link": {
     "message": "Devenez Patron"
   },

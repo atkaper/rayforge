@@ -1082,46 +1082,176 @@ html[data-theme='dark'] .theme-doc-sidebar-container .menu__link--active {
   color: var(--ifm-link-color);
 }
 
-/* Post-download Patreon support pitch (non-blocking, dismissible). */
+/* Post-download Patreon support dialog (prominent but non-blocking). */
 .rfSupportPitch {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 1000;
+  inset: 0;
+  z-index: 2000;
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  max-width: 22rem;
-  padding: 0.9rem 1rem;
-  border-radius: 0.75rem;
-  background: #1a1a2e;
-  color: #fff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-  font-size: 0.9rem;
-  line-height: 1.4;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(13, 13, 22, 0.66);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: rfPitchFade 0.18s ease-out;
 }
-.rfSupportPitchBody {
+
+.rfSupportPitchDialog {
+  position: relative;
+  width: 100%;
+  max-width: 30rem;
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
+  padding: 2.25rem 2rem 1.75rem;
+  border-radius: 1.25rem;
+  background: var(--ifm-card-background-color, #ffffff);
+  color: var(--ifm-font-color-base);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  animation: rfPitchPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+html[data-theme='dark'] .rfSupportPitchDialog {
+  background: #1e1e20;
+  border-color: #2a2a2c;
+}
+
+.rfSupportPitchIcon {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.rfSupportPitchBody a {
-  align-self: flex-start;
-  padding: 0.3rem 0.7rem;
-  border-radius: 0.5rem;
+  align-items: center;
+  justify-content: center;
   background: #ff424d;
   color: #fff;
-  font-weight: 600;
-  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(255, 66, 77, 0.35);
 }
-.rfSupportPitchClose {
+
+.rfSupportPitchTitle {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ifm-font-color-base);
+}
+
+.rfSupportPitchText {
+  margin: 0 auto 1.6rem;
+  max-width: 24rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.rfSupportPitchActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.rfSupportPitchPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem 1.4rem;
+  border-radius: 0.7rem;
+  background: #ff424d;
+  color: #fff !important;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.rfSupportPitchPrimary:hover {
+  background: #e63946;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.rfSupportPitchPrimary:active {
+  transform: translateY(1px);
+}
+
+.rfSupportPitchLater {
   border: 0;
   background: transparent;
-  color: #fff;
-  font-size: 1.2rem;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rfSupportPitchLater:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+}
+
+.rfSupportPitchClose {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--ifm-color-emphasis-500);
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  padding: 0;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.5rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rfSupportPitchClose:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+}
+
+@keyframes rfPitchFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rfPitchPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfSupportPitch,
+  .rfSupportPitchDialog {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .rfSupportPitchDialog {
+    padding: 1.9rem 1.25rem 1.4rem;
+  }
+
+  .rfSupportPitchTitle {
+    font-size: 1.35rem;
+  }
 }
 
 /* Affiliate disclosure block in blog posts. */

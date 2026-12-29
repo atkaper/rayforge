@@ -1,4 +1,19 @@
 {
+  "support.pitch.title": {
+    "message": "क्या आपको Rayforge पसंद आ रहा है?"
+  },
+  "support.pitch.text": {
+    "message": "यह मुफ़्त और ओपन सोर्स है। अगर यह आपका समय बचाता है, तो Patreon पर विकास का समर्थन करने पर विचार करें।"
+  },
+  "support.pitch.button": {
+    "message": "Patreon पर समर्थन करें"
+  },
+  "support.pitch.later": {
+    "message": "शायद बाद में"
+  },
+  "support.pitch.dismiss": {
+    "message": "बंद करें"
+  },
   "navbar.patreon.link": {
     "message": "Patreon पर संरक्षक बनें"
   },
