@@ -341,8 +341,8 @@ avez organisée dans votre éditeur peut être déplacée, mise à l'échelle ou
 Les groupes imbriqués dans d'autres groupes arrivent imbriqués de la même manière, de sorte que la
 structure que vous avez organisée est celle que vous modifiez.
 
-Un calque n'est pas un groupe : il reste un calque, et les groupes qu'il contient deviennent des
-groupes du document. Les formes en dehors de tout groupe restent des pièces distinctes, ou
+Un calque devient un groupe portant le nom du calque, contenant ses formes et les groupes qu'il
+englobe. Les formes en dehors de tout calque et de tout groupe restent des pièces distinctes, ou
 rejoignent le calque **Non groupé** lorsqu'elles sont hors de tout calque nommé.
 
 ---

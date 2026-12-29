@@ -130,20 +130,23 @@ def test_layer_separation_and_positioning():
     assert payload is not None
     assert len(payload.items) == 2
 
-    # Find workpieces by name to make test robust to order
-    wp1 = next(item for item in payload.items if item.name == "g1")
-    wp2 = next(item for item in payload.items if item.name == "g2")
-    assert isinstance(wp1, WorkPiece)
-    assert isinstance(wp2, WorkPiece)
+    # Find groups by name to make test robust to order
+    g1 = next(item for item in payload.items if item.name == "g1")
+    g2 = next(item for item in payload.items if item.name == "g2")
+    assert isinstance(g1, Group)
+    assert isinstance(g2, Group)
     assert [info.name for info in payload.source_layers] == ["g1", "g2"]
+    for group in (g1, g2):
+        (wp,) = group.children
+        assert isinstance(wp, WorkPiece)
 
     # Position (0,0), Y-inverted: 100 - (0+10) = 90
-    wx1, wy1 = wp1.get_world_transform().transform_point((0, 0))
+    wx1, wy1 = g1.get_world_transform().transform_point((0, 0))
     assert wx1 == pytest.approx(0.0, abs=1e-4)
     assert wy1 == pytest.approx(90.0, abs=1e-4)
 
     # Position (90,90), Y-inverted: 100 - (90+10) = 0
-    wx2, wy2 = wp2.get_world_transform().transform_point((0, 0))
+    wx2, wy2 = g2.get_world_transform().transform_point((0, 0))
     assert wx2 == pytest.approx(90.0, abs=1e-4)
     assert wy2 == pytest.approx(0.0, abs=1e-4)
 
@@ -410,12 +413,9 @@ def test_orphan_geometry_imported_as_own_layer():
     assert import_result is not None
     payload = import_result.payload
     assert payload is not None
-    by_name = {
-        item.name: item
-        for item in payload.items
-        if isinstance(item, WorkPiece)
-    }
+    by_name = {item.name: item for item in payload.items}
     assert set(by_name) == {"g1", "Ungrouped"}
+    assert isinstance(by_name["g1"], Group)
     wp = by_name["Ungrouped"]
     assert isinstance(wp, WorkPiece)
     assert wp.source_segment is not None
@@ -564,6 +564,79 @@ class TestSvgGroupShapes:
         assert [group.name for group in groups] == ["g68", "g55"]
         parts = [c for c in groups[0].children if isinstance(c, WorkPiece)]
         assert len(parts) == 2
+
+
+SVG_LAYERS_WITHOUT_GROUPS = b"""
+<svg width="40mm" height="40mm" viewBox="0 0 40 40"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g inkscape:groupmode="layer" id="layer1" inkscape:label="L-Shape">
+    <path id="path1" fill="#000" fill-rule="evenodd"
+          d="M0 0H40V8H8V40H0Z M2 2V38H6V6H38V2Z"/>
+  </g>
+  <g inkscape:groupmode="layer" id="layer2" inkscape:label="Lines">
+    <path id="path2" fill="none" stroke="#000000" stroke-width="0.112"
+          d="M 11.569385,11.377628 35.603026,35.027753"/>
+    <path id="path3" fill="none" stroke="#000000" stroke-width="0.112"
+          d="M 21.47687,10.354919 37.456684,27.868795"/>
+  </g>
+  <g inkscape:groupmode="layer" id="layer3" inkscape:label="Cut Layer">
+    <path id="rect3" fill="none" stroke="#ff0000" stroke-width="0.112"
+          d="M -2,-2 H 42 V 42 H -2 Z"/>
+  </g>
+</svg>
+"""
+
+
+class TestSvgLayersWithoutSubgroups:
+    """A layer holding only shapes is still a group of the document."""
+
+    @staticmethod
+    def _items(source=LayerSource.LAYERS):
+        importer = SvgVectorImporter(
+            SVG_LAYERS_WITHOUT_GROUPS, Path("layers.svg")
+        )
+        result = importer.get_doc_items(
+            ImportSpec(PassthroughSpec(layer_source=source))
+        )
+        assert result is not None and result.payload is not None
+        return result.payload.items
+
+    def test_each_layer_becomes_a_group_named_after_it(self):
+        items = self._items()
+        assert [item.name for item in items] == [
+            "L-Shape",
+            "Lines",
+            "Cut Layer",
+        ]
+        assert all(isinstance(item, Group) for item in items)
+        assert [[part.name for part in item.children] for item in items] == [
+            ["path1"],
+            ["path2", "path3"],
+            ["rect3"],
+        ]
+        assert all(
+            isinstance(part, WorkPiece)
+            for item in items
+            for part in item.children
+        )
+
+    def test_every_source_produces_the_same_tree(self):
+        def shape_of(item):
+            return (
+                type(item).__name__,
+                [shape_of(child) for child in item.children],
+            )
+
+        trees = [
+            [shape_of(item) for item in self._items(source)]
+            for source in (
+                LayerSource.LAYERS,
+                LayerSource.COLORS,
+                LayerSource.FLAT,
+            )
+        ]
+        assert trees[0] == trees[1] == trees[2]
 
 
 class TestLayerSourceLeavesGroupsAlone:

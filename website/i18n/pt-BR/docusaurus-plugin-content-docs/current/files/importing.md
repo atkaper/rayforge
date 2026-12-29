@@ -330,8 +330,8 @@ editor pode ser movida, dimensionada ou excluída como um todo. Grupos aninhados
 grupos chegam aninhados da mesma forma, então a estrutura que você organizou é a estrutura que você
 edita.
 
-Uma camada não é um grupo: ela continua sendo uma camada, e os grupos dentro dela se tornam grupos
-no documento. Formas fora de qualquer grupo permanecem peças separadas, ou vão para a camada **Não
+Uma camada se torna um grupo com o nome da camada, contendo suas formas e os grupos dentro dela.
+Formas fora de qualquer camada e grupo permanecem peças separadas, ou vão para a camada **Não
 agrupado** quando estão fora de toda camada nomeada.
 
 ---
