@@ -101,10 +101,15 @@ class SvgRenderer(Renderer):
         if not data_to_render:
             return None
 
-        # render_base_image correctly handles setting the width/height on the
-        # SVG data before passing it to the vips loader.
+        # Render in the frame the preview draws the vectors in, so the
+        # background and the vector outlines share the same bounds.
+        parse_result = import_result.parse_result
+        viewbox = parse_result.document_bounds if parse_result else None
         return self.render_base_image(
-            data=data_to_render, width=target_width, height=target_height
+            data=data_to_render,
+            width=target_width,
+            height=target_height,
+            viewbox=viewbox,
         )
 
     def render_base_image(
