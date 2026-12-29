@@ -53,6 +53,7 @@ class DepthMapService(CloudService):
             DEPTH_ENDPOINT,
             fields={
                 "process_res": self._settings.process_res,
+                "mode": self._settings.mode,
                 "enhance": str(self._settings.enhance).lower(),
                 "invert": str(self._settings.invert).lower(),
                 "clip_limit": self._settings.clip_limit,

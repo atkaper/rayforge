@@ -28,6 +28,7 @@ from .service import DepthMapService, DepthResponse
 from .settings import (
     MAX_PROCESS_RES,
     MIN_PROCESS_RES,
+    MODES,
     DepthMapSettings,
 )
 from .source_image import preview_texture_bytes, workpiece_to_png
@@ -195,6 +196,19 @@ class DepthMapDialog(PatchedDialogWindow):
                 "next preview."
             ),
         )
+        self._mode_row = Adw.ComboRow(
+            title=_("Mode"),
+            subtitle=_(
+                "Raster engraving is a shaded hybrid; ablation is a "
+                "strict depth map (white = shallow, black = deep)."
+            ),
+            model=Gtk.StringList.new(
+                [_("Raster engraving"), _("Ablation depth")]
+            ),
+        )
+        self._mode_row.set_selected(MODES.index(self._settings.mode))
+        group.add(self._mode_row)
+
         self._enhance_row = Adw.SwitchRow(
             title=_("Enhance Relief"),
             subtitle=_(
@@ -305,6 +319,7 @@ class DepthMapDialog(PatchedDialogWindow):
 
     def _current_settings(self):
         settings = _load_depth_settings()
+        settings.mode = MODES[self._mode_row.get_selected()]
         settings.enhance = self._enhance_row.get_active()
         settings.invert = self._invert_row.get_active()
         settings.clip_limit = float(self._clip_scale_adjustment.get_value())
@@ -320,6 +335,7 @@ class DepthMapDialog(PatchedDialogWindow):
         _save_depth_settings(settings)
         self._params = {
             "process_res": settings.process_res,
+            "mode": settings.mode,
             "enhance": settings.enhance,
             "invert": settings.invert,
             "clip_limit": settings.clip_limit,

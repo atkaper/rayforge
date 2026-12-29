@@ -22,6 +22,19 @@ def test_defaults_leave_enhance_off():
     assert DepthMapSettings.from_params({}).enhance is False
 
 
+def test_defaults_to_engraving_mode():
+    assert DepthMapSettings().mode == "engraving"
+    assert DepthMapSettings.from_params({}).mode == "engraving"
+
+
+def test_mode_is_validated():
+    assert DepthMapSettings(mode="ablation").mode == "ablation"
+    assert DepthMapSettings(mode="bogus").mode == "engraving"
+    assert DepthMapSettings.from_params({"mode": "ablation"}).mode == (
+        "ablation"
+    )
+
+
 def test_params_override_the_defaults():
     settings = DepthMapSettings.from_params(
         {

@@ -64,6 +64,7 @@ async def test_generate_builds_the_depth_request():
     assert provider.captured["timeout"] == REQUEST_TIMEOUT_SECONDS
     assert provider.captured["fields"] == {
         "process_res": 512,
+        "mode": "engraving",
         "enhance": "false",
         "invert": "true",
         "clip_limit": 3.5,
@@ -97,3 +98,15 @@ async def test_missing_response_headers_become_zero():
 
 def test_service_name_matches_the_server_capability():
     assert DepthMapService.name == "depthmap"
+
+
+@pytest.mark.asyncio
+async def test_generate_sends_the_selected_ablation_mode():
+    provider = _FakeProvider(
+        CloudResponse(status=200, headers={}, content=b"depth-png")
+    )
+    service = DepthMapService(provider, DepthMapSettings(mode="ablation"))
+
+    await service.generate(b"source-png")
+
+    assert provider.captured["fields"]["mode"] == "ablation"

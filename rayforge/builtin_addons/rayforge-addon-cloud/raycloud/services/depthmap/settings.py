@@ -16,6 +16,11 @@ DEFAULT_PROCESS_RES = 1024
 MIN_PROCESS_RES = 256
 MAX_PROCESS_RES = 1536
 
+#: ``engraving`` is the shaded raster-engraving hybrid; ``ablation`` is
+#: the strict depth-only height map for multi-pass material removal.
+DEFAULT_MODE = "engraving"
+MODES = ("engraving", "ablation")
+
 
 @dataclass
 class DepthMapSettings:
@@ -23,6 +28,7 @@ class DepthMapSettings:
     enhance: bool = False
     invert: bool = False
     clip_limit: float = 2.0
+    mode: str = DEFAULT_MODE
 
     def __post_init__(self) -> None:
         self.process_res = max(
@@ -31,6 +37,8 @@ class DepthMapSettings:
         self.enhance = bool(self.enhance)
         self.invert = bool(self.invert)
         self.clip_limit = float(self.clip_limit)
+        if self.mode not in MODES:
+            self.mode = DEFAULT_MODE
 
     @classmethod
     def from_dict(cls, data: dict) -> DepthMapSettings:
@@ -47,6 +55,7 @@ class DepthMapSettings:
             enhance=options.get("enhance", False),
             invert=options.get("invert", False),
             clip_limit=options.get("clip_limit", 2.0),
+            mode=options.get("mode", DEFAULT_MODE),
         )
 
     def to_dict(self) -> dict:
