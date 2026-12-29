@@ -237,14 +237,6 @@ class _Fresh:
     workpiece: WorkPiece
     source_layer: SourceLayerInfo | None = None
     group_key: tuple[str, ...] = ()
-    part_id: str | None = None
-
-    @property
-    def key(self) -> tuple[str | None, tuple[str, ...], str | None]:
-        """What identifies the part in its file: layer, groups and id."""
-        segment = self.workpiece.source_segment
-        layer_id = segment.layer_id if segment else None
-        return (layer_id, self.group_key, self.part_id)
 
 
 def _group_key(parent: DocItem | None) -> tuple[str, ...]:
@@ -306,12 +298,7 @@ def _fresh_items(result: ImportResult) -> dict[PartKey, _Fresh]:
         layer_id = segment.layer_id
         group_key = _group_key(item.parent)
         key = (layer_id, group_key, segment.import_part_id)
-        items[key] = _Fresh(
-            item,
-            layers_by_id.get(layer_id),
-            group_key,
-            segment.import_part_id,
-        )
+        items[key] = _Fresh(item, layers_by_id.get(layer_id), group_key)
     return items
 
 
