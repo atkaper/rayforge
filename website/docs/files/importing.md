@@ -287,8 +287,8 @@ Groups in the drawing arrive as groups in Rayforge, so a unit you arranged in yo
 moved, scaled or deleted as one. Groups nested inside other groups arrive nested in the same way, so
 the structure you arranged is the structure you edit.
 
-A layer is not a group: it stays a layer, and the groups inside it become groups in the document.
-Shapes that lie outside every group stay separate workpieces, or land on the **Ungrouped** layer
+A layer becomes a group named after the layer, holding its shapes and the groups inside it. Shapes
+that lie outside every layer and group stay separate workpieces, or land on the **Ungrouped** layer
 when they sit outside every named layer.
 
 ### Live Preview

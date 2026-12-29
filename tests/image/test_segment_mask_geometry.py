@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from rayforge.core.group import Group
 from rayforge.core.import_spec import ImportSpec
 from rayforge.core.vectorization_spec import (
     LayerSource,
@@ -58,9 +59,10 @@ class TestSegmentMaskGeometry:
 
         assert payload is not None
         assert payload.source is not None
-        assert payload.items
-
-        wp = payload.items[0]
+        assert len(payload.items) == 1
+        layer = payload.items[0]
+        assert isinstance(layer, Group)
+        wp = layer.children[0]
         assert isinstance(wp, WorkPiece)
         assert wp.source_segment is not None
         assert wp.source_segment.pristine_geometry is not None
@@ -134,7 +136,9 @@ class TestSegmentMaskGeometry:
         )
 
         assert vector_payload is not None
-        wp_vector = vector_payload.items[0]
+        (layer,) = vector_payload.items
+        assert isinstance(layer, Group)
+        wp_vector = layer.children[0]
         assert isinstance(wp_vector, WorkPiece)
         assert wp_vector.source_segment is not None
         assert wp_vector.source_segment.pristine_geometry is not None

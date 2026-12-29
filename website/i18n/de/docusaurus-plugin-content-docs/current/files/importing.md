@@ -337,9 +337,9 @@ angeordnete Einheit als Ganzes verschoben, skaliert oder gelöscht werden kann. 
 verschachtelte Gruppen werden ebenso verschachtelt importiert, sodass die von Ihnen angeordnete
 Struktur der Struktur entspricht, die Sie bearbeiten.
 
-Eine Ebene ist keine Gruppe: Sie bleibt eine Ebene, und die Gruppen darin werden zu Gruppen im
-Dokument. Formen außerhalb jeder Gruppe bleiben eigenständige Werkstücke oder landen auf der Ebene
-**Nicht gruppiert**, wenn sie außerhalb jeder benannten Ebene liegen.
+Eine Ebene wird zu einer nach ihr benannten Gruppe, die ihre Formen und die darin verschachtelten
+Gruppen enthält. Formen außerhalb jeder Ebene und Gruppe bleiben eigenständige Werkstücke oder
+landen auf der Ebene **Nicht gruppiert**, wenn sie außerhalb jeder benannten Ebene liegen.
 
 ---
 
