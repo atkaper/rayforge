@@ -1,13 +1,17 @@
+from pathlib import Path
 from unittest.mock import MagicMock
 
+import numpy as np
 import pytest
 from raygeo.formats.svg.color import ColorAttr
 
+from rayforge.core.import_spec import ImportSpec
 from rayforge.core.vectorization_spec import (
     LayerSource,
     PassthroughSpec,
     TraceSpec,
 )
+from rayforge.image.svg.importer import SvgImporter
 from rayforge.image.svg.renderer import SvgRenderer
 
 
@@ -174,3 +178,35 @@ class TestSvgRenderer:
         assert has_color(red, (0, 255, 0)) == 0
         assert has_color(green, (0, 255, 0)) > 0
         assert has_color(green, (255, 0, 0)) == 0
+
+    @pytest.mark.parametrize(
+        ("layer_source", "active_layer_ids"),
+        [(LayerSource.LAYERS, ["l1"]), (LayerSource.COLORS, None)],
+    )
+    def test_preview_renders_the_import_frame(
+        self, svg_renderer, layer_source, active_layer_ids
+    ):
+        """The background fills the same frame as the vector traces."""
+        svg = (
+            b'<svg xmlns="http://www.w3.org/2000/svg" '
+            b'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
+            b'width="100mm" height="100mm" viewBox="0 0 100 100">'
+            b'<g inkscape:groupmode="layer" id="l1" inkscape:label="Layer">'
+            b'<rect x="30" y="40" width="20" height="10" fill="#000000"/>'
+            b"</g></svg>"
+        )
+        result = SvgImporter(svg, Path("preview.svg")).get_doc_items(
+            ImportSpec(
+                PassthroughSpec(layer_source=layer_source),
+                active_layer_ids=active_layer_ids,
+            )
+        )
+        assert result is not None
+
+        image = svg_renderer.render_preview_image(result, 150, 75)
+
+        assert image is not None
+        alpha = image.numpy()[..., 3]
+        ys, xs = np.where(alpha > 10)
+        assert xs.max() - xs.min() + 1 >= image.width - 1
+        assert ys.max() - ys.min() + 1 >= image.height - 1
