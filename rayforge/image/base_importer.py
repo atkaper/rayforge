@@ -501,7 +501,15 @@ class Importer(ABC):
         """
         x, y, w, h = new_bounds
         scale = original.native_unit_to_mm
-        new_world_frame = (x * scale, y * scale, w * scale, h * scale)
+        if original.is_y_down:
+            ref_bounds = (
+                original.untrimmed_document_bounds or original.document_bounds
+            )
+            _ref_x, ref_y, _ref_w, ref_h = ref_bounds
+            world_y = (ref_y + ref_h - (y + h)) * scale
+        else:
+            world_y = y * scale
+        new_world_frame = (x * scale, world_y, w * scale, h * scale)
 
         temp_result = replace(
             original,

@@ -712,8 +712,16 @@ class TestHiddenLayerNarrowsTheFrame:
 
         assert frame.document_bounds == pytest.approx((10, 10, 10, 10))
         assert frame.world_frame_of_reference == pytest.approx(
-            (10, 10, 10, 10)
+            (10, 80, 10, 10)
         )
+
+    def test_the_world_frame_keeps_the_y_down_page_flip(self):
+        """The frame the preview draws in matches the background matrix."""
+        frame = self._frame(["L1"])
+
+        bg = frame.background_world_transform
+        assert bg.get_translation() == pytest.approx((10, 80))
+        assert bg.get_abs_scale() == pytest.approx((10, 10))
 
     def test_the_frame_covers_the_content_of_the_selected_layers(self):
         frame = self._frame(["L1", "L2"])
