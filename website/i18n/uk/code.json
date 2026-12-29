@@ -1,4 +1,19 @@
 {
+  "support.pitch.title": {
+    "message": "Вам подобається Rayforge?"
+  },
+  "support.pitch.text": {
+    "message": "Це безкоштовний проєкт із відкритим кодом. Якщо він економить ваш час, підтримайте розробку на Patreon."
+  },
+  "support.pitch.button": {
+    "message": "Підтримати на Patreon"
+  },
+  "support.pitch.later": {
+    "message": "Можливо, пізніше"
+  },
+  "support.pitch.dismiss": {
+    "message": "Закрити"
+  },
   "navbar.patreon.link": {
     "message": "Стати меценатом"
   },
