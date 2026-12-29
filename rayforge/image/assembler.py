@@ -362,6 +362,7 @@ class ItemAssembler:
                 source_asset_uid=source_asset.uid,
                 import_spec=spec,
                 layer_id=placement_layer,
+                import_part_id=item.node_id,
                 pristine_geometry=geo,
                 normalization_matrix=item.normalization_matrix,
                 crop_window_px=item.crop_window,

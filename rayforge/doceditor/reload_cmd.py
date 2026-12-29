@@ -36,6 +36,11 @@ from ..image.structures import (
 if TYPE_CHECKING:
     from .editor import DocEditor
 
+#: Identifies a part in its source: layer, group path and source node id.
+PartKey = tuple[str | None, tuple[str, ...], str | None]
+#: A part's layer and group path, used to match legacy parts without an id.
+BaseKey = tuple[str | None, tuple[str, ...]]
+
 logger = logging.getLogger(__name__)
 
 TAB_TOLERANCE_MM = 1.0
@@ -209,6 +214,27 @@ class ReloadWorkPieceCommand(Command):
         self._apply(self.old_state)
 
 
+class ReloadGroupCommand(Command):
+    """Replaces the source-derived transform of a Group."""
+
+    def __init__(
+        self,
+        group: Group,
+        new_matrix: Matrix,
+        name: str | None = None,
+    ):
+        super().__init__(name)
+        self.group = group
+        self.new_matrix = new_matrix.copy()
+        self.old_matrix = group.matrix.copy()
+
+    def execute(self) -> None:
+        self.group.matrix = self.new_matrix.copy()
+
+    def undo(self) -> None:
+        self.group.matrix = self.old_matrix.copy()
+
+
 @dataclass
 class _Fresh:
     """A workpiece produced by running the import pipeline once."""
@@ -216,17 +242,6 @@ class _Fresh:
     workpiece: WorkPiece
     source_layer: SourceLayerInfo | None = None
     group_key: tuple[str, ...] = ()
-
-    @property
-    def key(self) -> tuple[str | None, tuple[str, ...]]:
-        """What identifies the part in its file: its layer and groups.
-
-        A part's layer alone no longer names it: several parts can sit
-        on one layer, told apart by the groups they are in.
-        """
-        segment = self.workpiece.source_segment
-        layer_id = segment.layer_id if segment else None
-        return (layer_id, self.group_key)
 
 
 def _group_key(parent: DocItem | None) -> tuple[str, ...]:
@@ -243,6 +258,9 @@ def _group_key(parent: DocItem | None) -> tuple[str, ...]:
 @dataclass
 class _Plan:
     source_values: dict[str, Any] | None = None
+    group_updates: dict[str, tuple[Group, Matrix]] = field(
+        default_factory=dict
+    )
     updates: list[tuple[WorkPiece, _WorkPieceState]] = field(
         default_factory=list
     )
@@ -262,27 +280,118 @@ def _source_of(result: ImportResult) -> SourceAsset:
     return result.payload.source
 
 
-def _fresh_items(
-    result: ImportResult,
-) -> dict[tuple[str | None, tuple], _Fresh]:
-    """The imported parts, addressed by the groups and layer they sit in.
+def _fresh_items(result: ImportResult) -> dict[PartKey, _Fresh]:
+    """The imported parts, addressed by layer, groups and source node id.
 
     A file that reports no groups of its own keeps using the layer, so
     an import without structure reloads as it always did.
     """
-    items: dict[tuple[str | None, tuple], _Fresh] = {}
+    items: dict[PartKey, _Fresh] = {}
     if not result.payload:
         return items
     layers_by_id = {
         info.layer_id: info for info in result.payload.source_layers
     }
     for item in _iter_workpieces(result.payload.items):
-        if not item.source_segment:
+        segment = item.source_segment
+        if not segment:
             continue
-        layer_id = item.source_segment.layer_id
-        key = (layer_id, _group_key(item.parent))
-        items[key] = _Fresh(item, layers_by_id.get(layer_id), key[1])
+        layer_id = segment.layer_id
+        group_key = _group_key(item.parent)
+        key = (layer_id, group_key, segment.import_part_id)
+        items[key] = _Fresh(item, layers_by_id.get(layer_id), group_key)
     return items
+
+
+def _by_base(items: dict[PartKey, _Fresh]) -> dict[BaseKey, list[PartKey]]:
+    """The fresh item keys grouped by layer and group chain."""
+    grouped: dict[BaseKey, list[PartKey]] = {}
+    for key in items:
+        base = (key[0], key[1])
+        grouped.setdefault(base, []).append(key)
+    return grouped
+
+
+def _take_fresh(
+    keys: list[PartKey],
+    items: dict[PartKey, _Fresh],
+    used: set[PartKey],
+) -> _Fresh | None:
+    """The next fresh item of a base key that no part matched yet.
+
+    Copies of a part share its id, so once every part of the base has
+    been taken, copies take the first again.
+    """
+    for key in keys:
+        if key not in used:
+            used.add(key)
+            return items[key]
+    if keys:
+        return items[keys[0]]
+    return None
+
+
+class _PartMatcher:
+    """Finds one existing part's records in the old and new imports."""
+
+    def __init__(
+        self,
+        old_items: dict[PartKey, _Fresh],
+        new_items: dict[PartKey, _Fresh],
+    ):
+        self._old_items = old_items
+        self._new_items = new_items
+        self._old_by_base = _by_base(old_items)
+        self._new_by_base = _by_base(new_items)
+        self._used_old: set[PartKey] = set()
+        self._used_new: set[PartKey] = set()
+
+    def match(self, wp: WorkPiece) -> tuple[_Fresh | None, _Fresh | None]:
+        """The old and new import record for one part in the document."""
+        segment = wp.source_segment
+        if segment is None:
+            return None, None
+        layer_id = segment.layer_id
+        group_key = _group_key(wp.parent)
+        if segment.import_part_id is not None:
+            return self._match_by_id(
+                layer_id, group_key, segment.import_part_id
+            )
+        return self._match_legacy((layer_id, group_key))
+
+    def _match_by_id(
+        self, layer_id: str | None, group_key: tuple[str, ...], part_id: str
+    ) -> tuple[_Fresh | None, _Fresh | None]:
+        key: PartKey = (layer_id, group_key, part_id)
+        old = self._old_items.get(key)
+        new = self._new_items.get(key)
+        if old is not None:
+            self._used_old.add(key)
+        if new is not None:
+            self._used_new.add(key)
+        return old, new
+
+    def _match_legacy(
+        self, base: BaseKey
+    ) -> tuple[_Fresh | None, _Fresh | None]:
+        old = _take_fresh(
+            self._old_by_base.get(base, []), self._old_items, self._used_old
+        )
+        if old is None:
+            return None, None
+        new = _take_fresh(
+            self._new_by_base.get(base, []), self._new_items, self._used_new
+        )
+        return old, new
+
+    def is_new(self, key: PartKey) -> bool:
+        """Whether a fresh part has no matching part in the document."""
+        return key not in self._old_items and key not in self._used_new
+
+
+def _parent_shift(parent: DocItem | None, anchor: Matrix) -> Matrix:
+    """The page anchor applies in world space, not inside a group."""
+    return Matrix.identity() if isinstance(parent, Group) else anchor
 
 
 def _iter_workpieces(items: list[DocItem]) -> list[WorkPiece]:
@@ -294,6 +403,39 @@ def _iter_workpieces(items: list[DocItem]) -> list[WorkPiece]:
         elif isinstance(item, Group):
             parts.extend(_iter_workpieces(item.children))
     return parts
+
+
+def _fresh_groups(result: ImportResult) -> dict[tuple[str, ...], Group]:
+    """The imported groups, addressed by their path of group ids."""
+    groups: dict[tuple[str, ...], Group] = {}
+    if not result.payload:
+        return groups
+
+    def walk(items: list[DocItem], prefix: tuple[str, ...]) -> None:
+        for item in items:
+            if not isinstance(item, Group):
+                continue
+            if item.import_group_id:
+                path = prefix + (item.import_group_id,)
+                groups[path] = item
+                walk(item.children, path)
+            else:
+                walk(item.children, prefix)
+
+    walk(result.payload.items, ())
+    return groups
+
+
+def _groups_of(workpieces: list[WorkPiece]) -> list[Group]:
+    """The imported groups the given parts sit in."""
+    found: dict[str, Group] = {}
+    for wp in workpieces:
+        group = wp.parent
+        while isinstance(group, Group):
+            if group.import_group_id:
+                found[group.uid] = group
+            group = group.parent
+    return list(found.values())
 
 
 def _page_bottom_mm(parse_result: ParsingResult) -> float:
@@ -548,38 +690,114 @@ class ReloadCmd:
         old_items = _fresh_items(old_result)
         new_items = _fresh_items(new_result)
         anchor = _anchor_shift(old_result, new_result)
+        self._plan_group_updates(
+            workpieces, old_result, new_result, anchor, plan
+        )
+        matcher = _PartMatcher(old_items, new_items)
+        reference = self._plan_parts(
+            workpieces, matcher, anchor, asset, new_spec, plan, report
+        )
+        if reference is not None:
+            self._plan_new_parts(
+                new_items,
+                matcher,
+                reference,
+                anchor,
+                asset,
+                new_spec,
+                plan,
+                report,
+            )
+        return new_result
 
+    def _plan_parts(
+        self,
+        workpieces: list[WorkPiece],
+        matcher: _PartMatcher,
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> tuple[WorkPiece, Matrix] | None:
+        """Plans the update or removal of each existing part."""
         reference: tuple[WorkPiece, Matrix] | None = None
         for wp in workpieces:
-            assert wp.source_segment is not None
-            layer_id = wp.source_segment.layer_id
-            key = (layer_id, _group_key(wp.parent))
-            old = old_items.get(key)
-            if old is None:
-                report.skipped += 1
-                continue
-            delta = wp.matrix @ old.workpiece.matrix.invert()
-            new = new_items.get(key)
-            if new is None:
-                plan.removals.append(wp)
-                report.removed += 1
-                continue
-            reference = reference or (wp, delta)
-            state = self._new_state(
-                wp, new.workpiece, delta @ anchor, asset, new_spec, report
+            ref = self._plan_part(
+                wp, matcher, anchor, asset, spec, plan, report
             )
-            plan.updates.append((wp, state))
-            report.updated += 1
+            reference = reference or ref
+        return reference
 
-        if reference is not None:
-            for key, new in new_items.items():
-                if key in old_items:
-                    continue
-                self._plan_addition(
-                    new, reference, anchor, asset, new_spec, plan
-                )
-                report.added += 1
-        return new_result
+    def _plan_part(
+        self,
+        wp: WorkPiece,
+        matcher: _PartMatcher,
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> tuple[WorkPiece, Matrix] | None:
+        old, new = matcher.match(wp)
+        if old is None:
+            report.skipped += 1
+            return None
+        delta = wp.matrix @ old.workpiece.matrix.invert()
+        if new is None:
+            plan.removals.append(wp)
+            report.removed += 1
+            return None
+        shift = _parent_shift(wp.parent, anchor)
+        state = self._new_state(
+            wp, new.workpiece, delta @ shift, asset, spec, report
+        )
+        plan.updates.append((wp, state))
+        report.updated += 1
+        return (wp, delta)
+
+    def _plan_new_parts(
+        self,
+        new_items: dict[PartKey, _Fresh],
+        matcher: _PartMatcher,
+        reference: tuple[WorkPiece, Matrix],
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> None:
+        """Plans a part the reload adds to the document."""
+        shift = _parent_shift(reference[0].parent, anchor)
+        for key, new in new_items.items():
+            if not matcher.is_new(key):
+                continue
+            self._plan_addition(new, reference, shift, asset, spec, plan)
+            report.added += 1
+
+    def _plan_group_updates(
+        self,
+        workpieces: list[WorkPiece],
+        old_result: ImportResult,
+        new_result: ImportResult,
+        anchor: Matrix,
+        plan: _Plan,
+    ) -> None:
+        """Updates the bounds of the groups the imported parts sit in."""
+        old_groups = _fresh_groups(old_result)
+        new_groups = _fresh_groups(new_result)
+        for group in _groups_of(workpieces):
+            key = _group_key(group)
+            old = old_groups.get(key)
+            new = new_groups.get(key)
+            if old is None or new is None:
+                continue
+            delta = group.matrix @ old.matrix.invert()
+            shift = _parent_shift(group.parent, anchor)
+            plan.group_updates[group.uid] = (
+                group,
+                delta @ shift @ new.matrix,
+            )
 
     @staticmethod
     def _adopt_segment(
@@ -819,6 +1037,8 @@ class ReloadCmd:
             self._editor.step.add_default_steps_for_workflows(new_workflows)
         with self._editor.history_manager.transaction(name) as t:
             t.execute(ReplaceSourceDataCommand(asset, plan.source_values))
+            for group, matrix in plan.group_updates.values():
+                t.execute(ReloadGroupCommand(group, matrix))
             for wp, state in plan.updates:
                 t.execute(ReloadWorkPieceCommand(wp, state))
             for wp in plan.removals:

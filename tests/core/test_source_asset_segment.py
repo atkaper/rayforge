@@ -6,6 +6,17 @@ from rayforge.core.vectorization_spec import TraceSpec
 
 
 class TestSourceAssetSegment:
+    def test_import_part_id_round_trips(self):
+        segment = SourceAssetSegment(
+            source_asset_uid="asset",
+            import_spec=ImportSpec(TraceSpec()),
+            import_part_id="svg-shape-path1",
+        )
+
+        restored = SourceAssetSegment.from_dict(segment.to_dict())
+
+        assert restored.import_part_id == "svg-shape-path1"
+
     def test_clone_with_geometry(self):
         # Setup
         original_geo = Geometry()
