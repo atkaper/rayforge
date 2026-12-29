@@ -95,6 +95,11 @@ def _workpieces_of(doc: Doc, asset: SourceAsset) -> list[WorkPiece]:
     ]
 
 
+def _part_id(wp: WorkPiece) -> str | None:
+    assert wp.source_segment is not None
+    return wp.source_segment.import_part_id
+
+
 def _by_layer_id(doc: Doc, asset: SourceAsset) -> dict:
     return {
         wp.source_segment.layer_id: wp
@@ -584,8 +589,255 @@ def _inner_piece(doc: Doc, asset: SourceAsset) -> WorkPiece:
     return piece
 
 
+LAYER_PAGE_80 = (
+    '<svg xmlns="http://www.w3.org/2000/svg" '
+    'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
+    'width="100mm" height="80mm" viewBox="0 0 100 80">'
+    '<g inkscape:groupmode="layer" id="l1" inkscape:label="Layer">'
+    "{body}</g></svg>"
+)
+
+
 class TestReloadGroups:
     """Reloading keeps a part's identity inside the groups it sits in."""
+
+    def test_a_resized_shape_updates_its_layer_group(self, editor, tmp_path):
+        """A layer group follows the bounds its shape now has."""
+        template = LAYER_PAGE_80
+        small = '<path fill="#ff0000" d="M10 10 h20 v10 h-20 Z"/>'
+        big = '<path fill="#ff0000" d="M10 10 h40 v20 h-40 Z"/>'
+        path = tmp_path / "layer.svg"
+        path.write_text(template.format(body=small))
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        (wp,) = _workpieces_of(editor.doc, asset)
+        group = wp.parent
+        assert isinstance(group, Group)
+        assert group.import_group_id is not None
+        old_matrix = group.matrix.copy()
+        assert _world_bbox(wp) == pytest.approx((0, 0, 20, 10), abs=0.1)
+
+        path.write_text(template.format(body=big))
+        report = editor.reload.reload_source(asset)
+
+        assert report.error is None
+        assert report.updated == 1
+        assert _world_bbox(wp) == pytest.approx((0, -10, 40, 10), abs=0.1)
+        assert group.matrix != old_matrix
+
+    def test_a_moved_shape_moves_its_layer_group(self, editor, tmp_path):
+        """A layer group follows a shape that moved in the file."""
+        old_path = '<path fill="#ff0000" d="M10 10 h20 v10 h-20 Z"/>'
+        moved = '<path fill="#ff0000" d="M20 15 h20 v10 h-20 Z"/>'
+        path = tmp_path / "layer.svg"
+        path.write_text(LAYER_PAGE_80.format(body=old_path))
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        (wp,) = _workpieces_of(editor.doc, asset)
+        group = wp.parent
+        assert isinstance(group, Group)
+        assert _world_bbox(wp) == pytest.approx((0, 0, 20, 10), abs=0.1)
+
+        path.write_text(LAYER_PAGE_80.format(body=moved))
+        report = editor.reload.reload_source(asset)
+
+        assert report.error is None
+        assert _world_bbox(wp) == pytest.approx((10, -5, 30, 5), abs=0.1)
+
+    def test_a_user_transform_on_the_group_survives_reload(
+        self, editor, tmp_path
+    ):
+        path = tmp_path / "layer.svg"
+        path.write_text(
+            LAYER_PAGE_80.format(
+                body='<path fill="#ff0000" d="M10 10 h20 v10 h-20 Z"/>'
+            )
+        )
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        (wp,) = _workpieces_of(editor.doc, asset)
+        group = wp.parent
+        assert isinstance(group, Group)
+        group.matrix = Matrix.translation(5, 7) @ group.matrix
+        assert _world_bbox(wp) == pytest.approx((5, 7, 25, 17), abs=0.1)
+
+        path.write_text(
+            LAYER_PAGE_80.format(
+                body='<path fill="#ff0000" d="M10 10 h40 v20 h-40 Z"/>'
+            )
+        )
+        editor.reload.reload_source(asset)
+
+        assert _world_bbox(wp) == pytest.approx((5, -3, 45, 17), abs=0.1)
+
+    def test_the_group_update_is_undoable(self, editor, tmp_path):
+        path = tmp_path / "layer.svg"
+        path.write_text(
+            LAYER_PAGE_80.format(
+                body='<path fill="#ff0000" d="M10 10 h20 v10 h-20 Z"/>'
+            )
+        )
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        (wp,) = _workpieces_of(editor.doc, asset)
+        group = wp.parent
+        assert isinstance(group, Group)
+        old_matrix = group.matrix.copy()
+        old_bbox = _world_bbox(wp)
+
+        path.write_text(
+            LAYER_PAGE_80.format(
+                body='<path fill="#ff0000" d="M10 10 h40 v20 h-40 Z"/>'
+            )
+        )
+        editor.reload.reload_source(asset)
+        assert group.matrix != old_matrix
+
+        editor.history_manager.undo()
+
+        assert group.matrix == old_matrix
+        assert _world_bbox(wp) == pytest.approx(old_bbox, abs=0.1)
+
+    def test_two_paths_in_one_layer_keep_their_own_shapes(
+        self, editor, tmp_path
+    ):
+        """Each path is matched by its source id, not by its layer."""
+        paths = (
+            '<path id="p1" fill="#ff0000" d="M10 10 h10 v10 Z"/>'
+            '<path id="p2" fill="#00ff00" d="M50 50 h20 v20 h-20 Z"/>'
+        )
+        path = _write(tmp_path / "layer.svg", LAYER_PAGE_80, paths)
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        workpieces = _workpieces_of(editor.doc, asset)
+        assert len(workpieces) == 2
+        assert len({_part_id(wp) for wp in workpieces}) == 2
+        before = {wp.uid: _world_bbox(wp) for wp in workpieces}
+
+        path.write_text(LAYER_PAGE_80.format(body=paths + "<!-- edited -->"))
+        report = editor.reload.reload_source(asset)
+
+        assert report.error is None
+        assert report.updated == 2
+        after = {
+            wp.uid: _world_bbox(wp) for wp in _workpieces_of(editor.doc, asset)
+        }
+        assert after.keys() == before.keys()
+        for uid, bbox in before.items():
+            assert after[uid] == pytest.approx(bbox, abs=0.1)
+
+    def test_a_path_added_to_a_layer_arrives_as_a_new_part(
+        self, editor, tmp_path
+    ):
+        first = '<path id="p1" fill="#ff0000" d="M10 10 h10 v10 Z"/>'
+        added = '<path id="p2" fill="#00ff00" d="M50 50 h20 v20 h-20 Z"/>'
+        path = _write(tmp_path / "layer.svg", LAYER_PAGE_80, first)
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        (existing,) = _workpieces_of(editor.doc, asset)
+        old_bbox = _world_bbox(existing)
+
+        path.write_text(LAYER_PAGE_80.format(body=first + added))
+        report = editor.reload.reload_source(asset)
+
+        assert report.error is None
+        assert report.updated == 1
+        assert report.added == 1
+        workpieces = _workpieces_of(editor.doc, asset)
+        assert len(workpieces) == 2
+        assert _world_bbox(existing) == pytest.approx(old_bbox, abs=0.1)
+
+    def test_paths_keep_their_geometry_when_reordered(self, editor, tmp_path):
+        first = '<path id="p1" fill="#ff0000" d="M10 10 h10 v10 Z"/>'
+        second = '<path id="p2" fill="#00ff00" d="M50 50 h20 v20 h-20 Z"/>'
+        path = _write(tmp_path / "layer.svg", LAYER_PAGE_80, first + second)
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        workpieces = _workpieces_of(editor.doc, asset)
+        before = {wp.uid: _world_bbox(wp) for wp in workpieces}
+
+        path.write_text(LAYER_PAGE_80.format(body=second + first))
+        editor.reload.reload_source(asset)
+
+        after = {
+            wp.uid: _world_bbox(wp) for wp in _workpieces_of(editor.doc, asset)
+        }
+        assert after.keys() == before.keys()
+        for uid, bbox in before.items():
+            assert after[uid] == pytest.approx(bbox, abs=0.1)
+
+    def test_a_legacy_part_without_an_id_still_reloads(self, editor, tmp_path):
+        first = '<path id="p1" fill="#ff0000" d="M10 10 h10 v10 Z"/>'
+        second = '<path id="p2" fill="#00ff00" d="M50 50 h20 v20 h-20 Z"/>'
+        path = _write(tmp_path / "layer.svg", LAYER_PAGE_80, first + second)
+        asset = _import(
+            editor,
+            path,
+            ImportSpec(
+                PassthroughSpec(layer_source=LayerSource.LAYERS),
+                layer_import_mode=LayerImportMode.NEW_WORKFLOWS,
+            ),
+        )
+        workpieces = _workpieces_of(editor.doc, asset)
+        for wp in workpieces:
+            assert wp.source_segment is not None
+            wp.source_segment.import_part_id = None
+        before = {wp.uid: _world_bbox(wp) for wp in workpieces}
+
+        path.write_text(
+            LAYER_PAGE_80.format(body=first + second + "<!-- edited -->")
+        )
+        report = editor.reload.reload_source(asset)
+
+        assert report.error is None
+        assert report.updated == 2
+        after_wps = _workpieces_of(editor.doc, asset)
+        after = {wp.uid: _world_bbox(wp) for wp in after_wps}
+        for uid, bbox in before.items():
+            assert after[uid] == pytest.approx(bbox, abs=0.1)
+        assert all(_part_id(wp) for wp in after_wps)
 
     def test_a_part_in_a_group_is_matched_by_its_group(self, editor, tmp_path):
         path = tmp_path / "a.dxf"

@@ -25,6 +25,9 @@ class SourceAssetSegment:
     import_spec: ImportSpec
     image_modifier_chain: ImageModifierChain = field(default_factory=list)
     layer_id: str | None = None
+    #: The identifier the import gave this part in its source file, used
+    #: to match it when the source reloads.
+    import_part_id: str | None = None
 
     # --- Fields for cropped/traced bitmap rendering ---
     crop_window_px: Rect | None = None
@@ -45,6 +48,7 @@ class SourceAssetSegment:
             "cropped_width_mm": self.cropped_width_mm,
             "cropped_height_mm": self.cropped_height_mm,
             "layer_id": self.layer_id,
+            "import_part_id": self.import_part_id,
             "pristine_geometry": self.pristine_geometry.to_dict()
             if self.pristine_geometry
             else None,
@@ -81,6 +85,7 @@ class SourceAssetSegment:
             cropped_width_mm=data.get("cropped_width_mm"),
             cropped_height_mm=data.get("cropped_height_mm"),
             layer_id=data.get("layer_id"),
+            import_part_id=data.get("import_part_id"),
             pristine_geometry=pristine_geometry,
             normalization_matrix=normalization_matrix,
         )
