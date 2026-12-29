@@ -36,6 +36,11 @@ from ..image.structures import (
 if TYPE_CHECKING:
     from .editor import DocEditor
 
+#: Identifies a part in its source: layer, group path and source node id.
+PartKey = tuple[str | None, tuple[str, ...], str | None]
+#: A part's layer and group path, used to match legacy parts without an id.
+BaseKey = tuple[str | None, tuple[str, ...]]
+
 logger = logging.getLogger(__name__)
 
 TAB_TOLERANCE_MM = 1.0
@@ -275,10 +280,6 @@ def _source_of(result: ImportResult) -> SourceAsset:
     return result.payload.source
 
 
-PartKey = tuple[str | None, tuple[str, ...], str | None]
-BaseKey = tuple[str | None, tuple[str, ...]]
-
-
 def _fresh_items(result: ImportResult) -> dict[PartKey, _Fresh]:
     """The imported parts, addressed by layer, groups and source node id.
 
@@ -328,6 +329,69 @@ def _take_fresh(
     if keys:
         return items[keys[0]]
     return None
+
+
+class _PartMatcher:
+    """Finds one existing part's records in the old and new imports."""
+
+    def __init__(
+        self,
+        old_items: dict[PartKey, _Fresh],
+        new_items: dict[PartKey, _Fresh],
+    ):
+        self._old_items = old_items
+        self._new_items = new_items
+        self._old_by_base = _by_base(old_items)
+        self._new_by_base = _by_base(new_items)
+        self._used_old: set[PartKey] = set()
+        self._used_new: set[PartKey] = set()
+
+    def match(self, wp: WorkPiece) -> tuple[_Fresh | None, _Fresh | None]:
+        """The old and new import record for one part in the document."""
+        segment = wp.source_segment
+        if segment is None:
+            return None, None
+        layer_id = segment.layer_id
+        group_key = _group_key(wp.parent)
+        if segment.import_part_id is not None:
+            return self._match_by_id(
+                layer_id, group_key, segment.import_part_id
+            )
+        return self._match_legacy((layer_id, group_key))
+
+    def _match_by_id(
+        self, layer_id: str | None, group_key: tuple[str, ...], part_id: str
+    ) -> tuple[_Fresh | None, _Fresh | None]:
+        key: PartKey = (layer_id, group_key, part_id)
+        old = self._old_items.get(key)
+        new = self._new_items.get(key)
+        if old is not None:
+            self._used_old.add(key)
+        if new is not None:
+            self._used_new.add(key)
+        return old, new
+
+    def _match_legacy(
+        self, base: BaseKey
+    ) -> tuple[_Fresh | None, _Fresh | None]:
+        old = _take_fresh(
+            self._old_by_base.get(base, []), self._old_items, self._used_old
+        )
+        if old is None:
+            return None, None
+        new = _take_fresh(
+            self._new_by_base.get(base, []), self._new_items, self._used_new
+        )
+        return old, new
+
+    def is_new(self, key: PartKey) -> bool:
+        """Whether a fresh part has no matching part in the document."""
+        return key not in self._old_items and key not in self._used_new
+
+
+def _parent_shift(parent: DocItem | None, anchor: Matrix) -> Matrix:
+    """The page anchor applies in world space, not inside a group."""
+    return Matrix.identity() if isinstance(parent, Group) else anchor
 
 
 def _iter_workpieces(items: list[DocItem]) -> list[WorkPiece]:
@@ -629,67 +693,87 @@ class ReloadCmd:
         self._plan_group_updates(
             workpieces, old_result, new_result, anchor, plan
         )
-        old_by_base = _by_base(old_items)
-        new_by_base = _by_base(new_items)
-        used_old: set[PartKey] = set()
-        used_new: set[PartKey] = set()
+        matcher = _PartMatcher(old_items, new_items)
+        reference = self._plan_parts(
+            workpieces, matcher, anchor, asset, new_spec, plan, report
+        )
+        if reference is not None:
+            self._plan_new_parts(
+                new_items,
+                matcher,
+                reference,
+                anchor,
+                asset,
+                new_spec,
+                plan,
+                report,
+            )
+        return new_result
 
+    def _plan_parts(
+        self,
+        workpieces: list[WorkPiece],
+        matcher: _PartMatcher,
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> tuple[WorkPiece, Matrix] | None:
+        """Plans the update or removal of each existing part."""
         reference: tuple[WorkPiece, Matrix] | None = None
         for wp in workpieces:
-            assert wp.source_segment is not None
-            layer_id = wp.source_segment.layer_id
-            group_key = _group_key(wp.parent)
-            base = (layer_id, group_key)
-            part_id = wp.source_segment.import_part_id
-            if part_id is not None:
-                key = (layer_id, group_key, part_id)
-                old = old_items.get(key)
-                new = new_items.get(key)
-                if old is not None:
-                    used_old.add(key)
-                if new is not None:
-                    used_new.add(key)
-            else:
-                old = _take_fresh(
-                    old_by_base.get(base, []), old_items, used_old
-                )
-                new = (
-                    _take_fresh(new_by_base.get(base, []), new_items, used_new)
-                    if old is not None
-                    else None
-                )
-            if old is None:
-                report.skipped += 1
-                continue
-            delta = wp.matrix @ old.workpiece.matrix.invert()
-            if new is None:
-                plan.removals.append(wp)
-                report.removed += 1
-                continue
-            reference = reference or (wp, delta)
-            shift = (
-                Matrix.identity() if isinstance(wp.parent, Group) else anchor
+            ref = self._plan_part(
+                wp, matcher, anchor, asset, spec, plan, report
             )
-            state = self._new_state(
-                wp, new.workpiece, delta @ shift, asset, new_spec, report
-            )
-            plan.updates.append((wp, state))
-            report.updated += 1
+            reference = reference or ref
+        return reference
 
-        if reference is not None:
-            addition_shift = (
-                Matrix.identity()
-                if isinstance(reference[0].parent, Group)
-                else anchor
-            )
-            for key, new in new_items.items():
-                if key in old_items or key in used_new:
-                    continue
-                self._plan_addition(
-                    new, reference, addition_shift, asset, new_spec, plan
-                )
-                report.added += 1
-        return new_result
+    def _plan_part(
+        self,
+        wp: WorkPiece,
+        matcher: _PartMatcher,
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> tuple[WorkPiece, Matrix] | None:
+        old, new = matcher.match(wp)
+        if old is None:
+            report.skipped += 1
+            return None
+        delta = wp.matrix @ old.workpiece.matrix.invert()
+        if new is None:
+            plan.removals.append(wp)
+            report.removed += 1
+            return None
+        shift = _parent_shift(wp.parent, anchor)
+        state = self._new_state(
+            wp, new.workpiece, delta @ shift, asset, spec, report
+        )
+        plan.updates.append((wp, state))
+        report.updated += 1
+        return (wp, delta)
+
+    def _plan_new_parts(
+        self,
+        new_items: dict[PartKey, _Fresh],
+        matcher: _PartMatcher,
+        reference: tuple[WorkPiece, Matrix],
+        anchor: Matrix,
+        asset: SourceAsset,
+        spec: ImportSpec,
+        plan: _Plan,
+        report: ReloadReport,
+    ) -> None:
+        """Plans a part the reload adds to the document."""
+        shift = _parent_shift(reference[0].parent, anchor)
+        for key, new in new_items.items():
+            if not matcher.is_new(key):
+                continue
+            self._plan_addition(new, reference, shift, asset, spec, plan)
+            report.added += 1
 
     def _plan_group_updates(
         self,
@@ -709,11 +793,7 @@ class ReloadCmd:
             if old is None or new is None:
                 continue
             delta = group.matrix @ old.matrix.invert()
-            shift = (
-                Matrix.identity()
-                if isinstance(group.parent, Group)
-                else anchor
-            )
+            shift = _parent_shift(group.parent, anchor)
             plan.group_updates[group.uid] = (
                 group,
                 delta @ shift @ new.matrix,
